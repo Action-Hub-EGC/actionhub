@@ -44,7 +44,7 @@ def _uvl(title, models, features, created_at):
     return dataset
 
 
-def _workflow(title, grade, trigger, runner, action, created_at):
+def _workflow(title, grade, trigger, runner, action, created_at, metadata=True):
     meta = DSMetaData(
         title=title,
         description=f"{title} description",
@@ -63,21 +63,26 @@ def _workflow(title, grade, trigger, runner, action, created_at):
     )
     db.session.add(workflow)
     db.session.flush()
+    metadata_json = (
+        json.dumps(
+            {
+                "name": title,
+                "triggers": [trigger],
+                "jobs": [],
+                "runners": [runner],
+                "actions": [action],
+                "reusable_workflows": [],
+            }
+        )
+        if metadata
+        else None
+    )
     db.session.add(
         WorkflowVersion(
             workflow_dataset_id=workflow.id,
             manifest_json="{}",
-            workflow_yaml=f"name: {title}\non: {trigger}\n",
-            metadata_json=json.dumps(
-                {
-                    "name": title,
-                    "triggers": [trigger],
-                    "jobs": [],
-                    "runners": [runner],
-                    "actions": [action],
-                    "reusable_workflows": [],
-                }
-            ),
+            workflow_yaml=f"name: {title}\non: {trigger}\njobs:\n  test:\n    steps:\n      - uses: {action}\n",
+            metadata_json=metadata_json,
         )
     )
     db.session.commit()
@@ -118,10 +123,41 @@ def test_workflow_filters_by_grade_trigger_runner_and_action(test_app, clean_dat
         repository = ExploreRepository()
 
         assert _titles(repository.filter("", grade="A")) == ["Push pipeline"]
+        assert _titles(repository.filter("", grade="a")) == ["Push pipeline"]
         assert _titles(repository.filter("", trigger="pull_request")) == ["PR pipeline"]
         assert _titles(repository.filter("", runner="windows-latest")) == ["PR pipeline"]
         assert _titles(repository.filter("", action="actions/checkout@v4")) == ["Push pipeline"]
         assert _titles(repository.filter("", grade="A", runner="windows-latest")) == []
+        # Each filter reads its own JSON key; the YAML fallback must not make
+        # runner="push" or action="ubuntu-latest" match another key.
+        assert _titles(repository.filter("", runner="push")) == []
+        assert _titles(repository.filter("", action="ubuntu-latest")) == []
+        assert _titles(repository.filter("", trigger="actions/checkout@v4")) == []
+
+
+def test_workflow_filter_falls_back_to_yaml_without_metadata(test_app, clean_database):
+    with test_app.app_context():
+        _workflow(
+            "Legacy workflow",
+            "B",
+            "push",
+            "ubuntu-latest",
+            "actions/checkout@v4",
+            datetime(2024, 1, 1),
+            metadata=False,
+        )
+        repository = ExploreRepository()
+
+        assert _titles(repository.filter("", trigger="push")) == ["Legacy workflow"]
+        assert _titles(repository.filter("", action="actions/checkout@v4")) == ["Legacy workflow"]
+
+
+def test_invalid_numeric_filter_is_ignored(test_app, clean_database):
+    with test_app.app_context():
+        _uvl("Valid model", models=2, features=5, created_at=datetime(2024, 1, 1))
+        repository = ExploreRepository()
+
+        assert _titles(repository.filter("", models_min="not-a-number")) == ["Valid model"]
 
 
 def test_type_filters_combine_with_dataset_type(test_app, clean_database):
@@ -146,3 +182,18 @@ def test_explore_form_renders_the_registered_filters(test_client):
     assert 'id="filter_trigger"' in body
     assert 'data-explore-filter="models_min"' in body
     assert 'data-explore-filter="grade"' in body
+    assert "push, pull_request..." in body
+    assert "ubuntu-latest, windows-latest..." in body
+
+
+def test_post_explore_applies_type_filters(test_app, clean_database, test_client):
+    with test_app.app_context():
+        _uvl("Small model", models=2, features=5, created_at=datetime(2024, 1, 1))
+        _uvl("Large model", models=8, features=40, created_at=datetime(2024, 2, 1))
+        _workflow("Push pipeline", "A", "push", "ubuntu-latest", "actions/checkout@v4", datetime(2024, 3, 1))
+
+    uvl = test_client.post("/explore", json={"models_min": "3"}).get_json()
+    workflow = test_client.post("/explore", json={"trigger": "push"}).get_json()
+
+    assert [dataset["title"] for dataset in uvl] == ["Large model"]
+    assert [dataset["title"] for dataset in workflow] == ["Push pipeline"]

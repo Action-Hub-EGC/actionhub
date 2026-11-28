@@ -9,7 +9,7 @@ without editing the explore form by hand.
 from dataclasses import dataclass
 from typing import Callable
 
-from sqlalchemy import Integer, cast, or_
+from sqlalchemy import Integer, and_, cast, func, or_
 
 FilterApply = Callable[[object, str], object]
 
@@ -59,20 +59,24 @@ def _number_filter(field: str, comparison: str) -> FilterApply:
     return apply
 
 
-def _contains_filter() -> FilterApply:
+def _contains_filter(field: str) -> FilterApply:
     def apply(query, value):
         term = str(value).strip()
         if not term:
             return query
         from app.features.workflow.models import WorkflowVersion
 
-        # Metadata stores the values as JSON strings; the YAML is a fallback for
-        # rows created before metadata extraction.
-        quoted = f'%"{term}"%'
+        # Restrict the match to the corresponding JSON key. The YAML fallback
+        # is only for rows created before metadata extraction; using it always
+        # made runner="push" match any workflow whose trigger was push.
+        metadata = func.json_extract(WorkflowVersion.metadata_json, f"$.{field}")
         return query.filter(
             or_(
-                WorkflowVersion.metadata_json.ilike(quoted),
-                WorkflowVersion.workflow_yaml.ilike(f"%{term}%"),
+                metadata.ilike(f"%{term}%"),
+                and_(
+                    WorkflowVersion.metadata_json.is_(None),
+                    WorkflowVersion.workflow_yaml.ilike(f"%{term}%"),
+                ),
             )
         )
 
@@ -121,10 +125,10 @@ def register_workflow_filters() -> None:
             apply=_grade_filter,
         ),
     )
-    for name, label in (
-        ("trigger", "Workflow · Trigger"),
-        ("runner", "Workflow · Runner"),
-        ("action", "Workflow · Action"),
+    for name, field, label, placeholder in (
+        ("trigger", "triggers", "Workflow · Trigger", "push, pull_request..."),
+        ("runner", "runners", "Workflow · Runner", "ubuntu-latest, windows-latest..."),
+        ("action", "actions", "Workflow · Action", "actions/checkout@v4..."),
     ):
         register_explore_filter(
             "workflow",
@@ -133,7 +137,7 @@ def register_workflow_filters() -> None:
                 label=label,
                 dataset_type="workflow",
                 kind="text",
-                placeholder="push, ubuntu-latest, actions/checkout@v4...",
-                apply=_contains_filter(),
+                placeholder=placeholder,
+                apply=_contains_filter(field),
             ),
         )
