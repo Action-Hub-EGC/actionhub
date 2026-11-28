@@ -1,5 +1,6 @@
 from flask import jsonify, render_template, request
 
+from app.features.dataset.models import PublicationType
 from app.features.explore import explore_bp
 from app.features.explore.filters import filters_for
 from app.features.explore.forms import ExploreForm
@@ -21,6 +22,9 @@ def index():
         end_date=request.args.get("end_date", ""),
         tags=request.args.get("tags", ""),
         dataset_type=request.args.get("dataset_type", "any"),
+        publication_type=request.args.get("publication_type", "any"),
+        sorting=request.args.get("sorting", "newest"),
+        publication_types=[(item.value, item.name.replace("_", " ").title()) for item in PublicationType],
         explore_filters=filters_for(None),
     )
 

@@ -12,6 +12,8 @@
                 <span id="results_number"></span>
             </h3>
 
+        <div id="active-filters" class="mb-3" aria-live="polite"></div>
+
         <div class="col-lg-7 scrollable-column">
 
 
@@ -51,7 +53,7 @@
                                     Search for datasets by title, description, authors, tags or package content...
                                 </label>
                                 <input class="form-control" id="query" name="query" required="" type="text"
-                                       value="" autofocus>
+                                       value="{{ query }}" autofocus>
                             </div>
                         </div>
 
@@ -98,26 +100,10 @@
                                     type</label>
                                 <select class="form-control" id="publication_type" name="publication_type"
                                         required="">
-                                    <option value="any">Any</option>
-                                    <option value="none">None</option>
-                                    <option value="annotationcollection">Annotation Collection</option>
-                                    <option value="book">Book</option>
-                                    <option value="section">Book Section</option>
-                                    <option value="conferencepaper">Conference Paper</option>
-                                    <option value="datamanagementplan">Data Management Plan</option>
-                                    <option value="article">Journal Article</option>
-                                    <option value="patent">Patent</option>
-                                    <option value="preprint">Preprint</option>
-                                    <option value="deliverable">Project Deliverable</option>
-                                    <option value="milestone">Project Milestone</option>
-                                    <option value="proposal">Proposal</option>
-                                    <option value="report">Report</option>
-                                    <option value="softwaredocumentation">Software Documentation</option>
-                                    <option value="taxonomictreatment">Taxonomic Treatment</option>
-                                    <option value="technicalnote">Technical Note</option>
-                                    <option value="thesis">Thesis</option>
-                                    <option value="workingpaper">Working Paper</option>
-                                    <option value="other">Other</option>
+                                    <option value="any" {% if publication_type == 'any' %}selected{% endif %}>Any</option>
+                                    {% for value, text in publication_types %}
+                                    <option value="{{ value }}" {% if publication_type == value %}selected{% endif %}>{{ text }}</option>
+                                    {% endfor %}
                                 </select>
                             </div>
 
@@ -138,21 +124,24 @@
                         <div class="col-lg-6">
                             <div class="mb-3">
                                 <label class="form-label" for="filter_{{ registered.name }}">{{ registered.label }}</label>
+                                {% set filter_value = request.args.get(registered.name, '') %}
                                 {% if registered.kind == 'select' %}
                                 <select class="form-control" id="filter_{{ registered.name }}"
                                         data-explore-filter="{{ registered.name }}">
                                     <option value="">Any</option>
                                     {% for value, text in registered.options %}
-                                    <option value="{{ value }}">{{ text }}</option>
+                                    <option value="{{ value }}" {% if filter_value == value %}selected{% endif %}>{{ text }}</option>
                                     {% endfor %}
                                 </select>
                                 {% elif registered.kind == 'number' %}
                                 <input class="form-control" id="filter_{{ registered.name }}" type="number" min="0"
                                        data-explore-filter="{{ registered.name }}"
+                                       value="{{ filter_value }}"
                                        placeholder="{{ registered.placeholder or 'Any' }}">
                                 {% else %}
                                 <input class="form-control" id="filter_{{ registered.name }}" type="text"
                                        data-explore-filter="{{ registered.name }}"
+                                       value="{{ filter_value }}"
                                        placeholder="{{ registered.placeholder or 'Any' }}">
                                 {% endif %}
                             </div>
@@ -169,13 +158,14 @@
                                 Sort results by creation date
                                 <label class="form-check">
                                     <input class="form-check-input" type="radio" value="newest" name="sorting"
-                                           checked="">
+                                           {% if sorting != 'oldest' %}checked{% endif %}>
                                     <span class="form-check-label">
                                       Newest first
                                     </span>
                                 </label>
                                 <label class="form-check">
-                                    <input class="form-check-input" type="radio" value="oldest" name="sorting">
+                                    <input class="form-check-input" type="radio" value="oldest" name="sorting"
+                                           {% if sorting == 'oldest' %}checked{% endif %}>
                                     <span class="form-check-label">
                                       Oldest first
                                     </span>

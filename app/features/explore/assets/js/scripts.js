@@ -186,6 +186,7 @@ function send_query() {
 
                         document.getElementById('results').appendChild(card);
                     });
+                    renderActiveFilters();
                 })
                 .catch(error => {
                     // Aborted requests are superseded queries, not failures.
@@ -226,6 +227,76 @@ function sync_url(searchCriteria) {
     });
     const queryString = params.toString();
     window.history.replaceState({}, '', queryString ? `/explore?${queryString}` : '/explore');
+}
+
+function renderActiveFilters() {
+    const container = document.getElementById('active-filters');
+    if (!container) return;
+
+    const entries = [];
+    const common = [
+        ['#query', 'Search'],
+        ['#author', 'Author'],
+        ['#start_date', 'From'],
+        ['#end_date', 'To'],
+        ['#tags', 'Tags'],
+        ['#publication_type', 'Publication type'],
+        ['#dataset_type', 'Dataset type'],
+    ];
+    common.forEach(([selector, label]) => {
+        const input = document.querySelector(selector);
+        if (!input || !input.value.trim()) return;
+        if ((selector === '#publication_type' || selector === '#dataset_type') && input.value === 'any') {
+            return;
+        }
+        entries.push({input, label, value: input.value.trim()});
+    });
+    document.querySelectorAll('[data-explore-filter]').forEach(input => {
+        if (!input.value.trim()) return;
+        const labelElement = document.querySelector(`label[for="${input.id}"]`);
+        entries.push({
+            input,
+            label: labelElement ? labelElement.textContent.trim() : input.dataset.exploreFilter,
+            value: input.value.trim(),
+        });
+    });
+
+    container.innerHTML = '';
+    if (entries.length === 0) {
+        const empty = document.createElement('span');
+        empty.className = 'text-secondary small';
+        empty.textContent = 'No active filters';
+        container.appendChild(empty);
+        return;
+    }
+
+    entries.forEach(entry => {
+        const chip = document.createElement('button');
+        chip.type = 'button';
+        chip.className = 'btn btn-sm btn-outline-primary me-1 mb-1';
+        chip.title = `Remove ${entry.label}`;
+        chip.appendChild(document.createTextNode(`${entry.label}: `));
+        const value = document.createElement('strong');
+        value.textContent = entry.value;
+        chip.appendChild(value);
+        chip.appendChild(document.createTextNode(' ×'));
+        chip.addEventListener('click', () => {
+            if (entry.input.id === 'publication_type' || entry.input.id === 'dataset_type') {
+                entry.input.value = 'any';
+            } else {
+                entry.input.value = '';
+            }
+            tableRefresh();
+        });
+        container.appendChild(chip);
+    });
+}
+
+function tableRefresh() {
+    const searchInput = document.querySelector('#query');
+    if (searchInput) {
+        searchInput.dispatchEvent(new Event('input', {bubbles: true}));
+    }
 }
 
 function formatDate(dateString) {
