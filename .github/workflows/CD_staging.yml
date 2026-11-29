@@ -1,0 +1,165 @@
+# ----------------------------------------------------------------------------
+# CD to staging on Render
+#
+# On every push to trunk (or by hand), once the "CI pipeline" run of the same
+# commit is green: trigger the Render deploy hooks for that commit, wait until
+# staging serves it (GET /health reports the commit) and run the smoke test.
+#
+# It listens to push instead of workflow_run because GitHub only fires
+# workflow_run (and shows workflow_dispatch in the UI) for workflow files on
+# the default branch, which is main; a push runs the file in the pushed commit.
+#
+# Configuration, step by step: docs/deployment/staging.md
+#   secrets.RENDER_DEPLOY_HOOK_STAGING           required, web service hook
+#   vars.STAGING_URL                             required, e.g. https://x.onrender.com
+#   secrets.RENDER_DEPLOY_HOOK_FAKENODO_STAGING  optional, fakenodo service hook
+#   vars.STAGING_FAKENODO_URL                    optional, smoke-tests fakenodo too
+# Without the required ones the job skips with a warning instead of failing.
+# ----------------------------------------------------------------------------
+
+name: CD staging
+
+on:
+  push:
+    branches:
+      - trunk
+  workflow_dispatch:
+
+# A newer commit supersedes the one being deployed.
+concurrency:
+  group: cd-staging
+  cancel-in-progress: true
+
+permissions:
+  actions: read
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  deploy:
+    name: Deploy to Render + smoke test
+    runs-on: ubuntu-24.04
+    if: github.ref_name == 'trunk'
+    timeout-minutes: 60
+
+    env:
+      SHA: ${{ github.sha }}
+      STAGING_URL: ${{ vars.STAGING_URL }}
+
+    steps:
+      - name: Check the staging configuration
+        id: config
+        env:
+          DEPLOY_HOOK: ${{ secrets.RENDER_DEPLOY_HOOK_STAGING }}
+        run: |
+          missing=""
+          [ -n "$DEPLOY_HOOK" ] || missing="secret RENDER_DEPLOY_HOOK_STAGING"
+          [ -n "$STAGING_URL" ] || missing="${missing:+$missing and }variable STAGING_URL"
+          if [ -n "$missing" ]; then
+            echo "::warning title=Staging not configured::Skipping the deploy: missing $missing. See docs/deployment/staging.md."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Wait for the CI pipeline on this commit
+        if: steps.config.outputs.ready == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          # The same push starts both workflows: the CI run may take a moment
+          # to show up.
+          run_id=""
+          for _ in $(seq 1 30); do
+            run_id=$(gh run list --workflow CI_pipeline.yml --branch "$GITHUB_REF_NAME" --commit "$SHA" \
+              --event push --limit 1 --json databaseId --jq '.[0].databaseId // empty')
+            [ -n "$run_id" ] && break
+            sleep 10
+          done
+          if [ -z "$run_id" ]; then
+            echo "::error::No CI pipeline run found for $SHA after 5 minutes; not deploying."
+            exit 1
+          fi
+
+          echo "Waiting for CI pipeline run $run_id"
+          if ! gh run watch "$run_id" --interval 30 --exit-status > /dev/null; then
+            conclusion=$(gh run view "$run_id" --json conclusion --jq '.conclusion')
+            echo "::error::CI pipeline run $run_id finished with '$conclusion'; not deploying."
+            exit 1
+          fi
+          echo "CI pipeline run $run_id is green."
+
+      - name: Trigger the Render deploys
+        if: steps.config.outputs.ready == 'true'
+        env:
+          DEPLOY_HOOK: ${{ secrets.RENDER_DEPLOY_HOOK_STAGING }}
+          FAKENODO_DEPLOY_HOOK: ${{ secrets.RENDER_DEPLOY_HOOK_FAKENODO_STAGING }}
+        run: |
+          # ref=<sha> makes Render build this exact commit rather than whatever
+          # trunk points to when the build starts.
+          deploy() {
+            local name=$1 hook=$2 separator='?'
+            case "$hook" in *\?*) separator='&' ;; esac
+            echo "Triggering the $name deploy of $SHA"
+            curl -fsS -X POST --max-time 60 --retry 2 -o /dev/null -w "Render answered HTTP %{http_code}\n" \
+              "${hook}${separator}ref=${SHA}"
+          }
+
+          if [ -n "$FAKENODO_DEPLOY_HOOK" ]; then
+            deploy fakenodo "$FAKENODO_DEPLOY_HOOK"
+          else
+            echo "No RENDER_DEPLOY_HOOK_FAKENODO_STAGING secret: fakenodo is left as it is."
+          fi
+          deploy web "$DEPLOY_HOOK"
+
+      - name: Wait for staging to serve this commit
+        if: steps.config.outputs.ready == 'true'
+        timeout-minutes: 16
+        run: |
+          url="${STAGING_URL%/}/health"
+          deadline=$((SECONDS + 15 * 60))
+          while :; do
+            commit=$(curl -sS --max-time 60 "$url" 2>/dev/null | jq -r '.commit // empty' 2>/dev/null || true)
+            if [ "$commit" = "$SHA" ]; then
+              echo "Staging serves $SHA."
+              break
+            fi
+            if [ "$SECONDS" -ge "$deadline" ]; then
+              echo "::error::After 15 minutes staging serves ${commit:-nothing}, not $SHA. Check the deploy logs on Render."
+              exit 1
+            fi
+            echo "Staging serves ${commit:-nothing yet}; checking again in 20s."
+            sleep 20
+          done
+
+      - name: Checkout
+        if: steps.config.outputs.ready == 'true'
+        uses: actions/checkout@v5
+
+      - name: Smoke test
+        id: smoke
+        if: steps.config.outputs.ready == 'true'
+        env:
+          FAKENODO_URL: ${{ vars.STAGING_FAKENODO_URL }}
+        run: bash scripts/smoke_test.sh "$STAGING_URL" "$SHA" | tee "$RUNNER_TEMP/smoke.log"
+
+      - name: Summary
+        if: always() && steps.config.outputs.ready == 'true'
+        run: |
+          {
+            echo "### Staging"
+            echo ""
+            echo "- URL: $STAGING_URL"
+            echo "- Commit: \`$SHA\`"
+            echo "- Smoke test: ${{ steps.smoke.outcome || 'not run' }}"
+            if [ -s "$RUNNER_TEMP/smoke.log" ]; then
+              echo ""
+              echo '```'
+              cat "$RUNNER_TEMP/smoke.log"
+              echo '```'
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
