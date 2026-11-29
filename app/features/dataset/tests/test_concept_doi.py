@@ -187,10 +187,10 @@ def test_dataset_without_concept_doi_still_shows_version_doi_and_citation_help(t
     assert soup.find(id="doi-citation-help") is not None
 
 
-def test_doi_url_helpers_use_configured_scheme_and_domain(test_app, clean_database):
+def test_doi_url_helpers_use_configured_scheme_and_domain(test_app, clean_database, monkeypatch):
+    monkeypatch.setitem(test_app.config, "PREFERRED_URL_SCHEME", "https")
+    monkeypatch.setitem(test_app.config, "DOMAIN", "actionhub.example.org")
     with test_app.app_context():
-        test_app.config["PREFERRED_URL_SCHEME"] = "https"
-        test_app.config["DOMAIN"] = "actionhub.example.org"
         with_concept = _versioned_uvl("urls-with@example.com")
         without_concept = _versioned_uvl("urls-without@example.com", dois=("10.1234/single",), concept_doi=None)
 

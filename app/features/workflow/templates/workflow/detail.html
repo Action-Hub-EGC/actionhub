@@ -55,9 +55,6 @@
                     <dt class="col-sm-4">Estado de validación</dt>
                     <dd class="col-sm-8">{{ workflow.validation_status }}</dd>
 
-                    <dt class="col-sm-4">DOI</dt>
-                    <dd class="col-sm-8">{{ workflow.ds_meta_data.dataset_doi or 'Sin publicar' }}</dd>
-
                     <dt class="col-sm-4">DOI de versión</dt>
                     <dd class="col-sm-8">
                         {% if workflow.ds_meta_data.dataset_doi %}
