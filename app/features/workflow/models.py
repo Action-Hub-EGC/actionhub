@@ -9,8 +9,11 @@ versions and each version owns its manifest, workflow YAML and package files.
 import json
 from datetime import datetime
 
+from ruamel.yaml.error import YAMLError
+
 from app import db
 from app.features.dataset.models import BaseDataset
+from app.features.workflow.security import L4SecurityEvaluator, SecurityEvaluationError
 
 
 class ValidationStatus:
@@ -61,6 +64,30 @@ class WorkflowDataset(BaseDataset):
     def has_security_warning(self) -> bool:
         """Return True when the stored L4 grade is below C (D, E or F)."""
         return self.grade in {"D", "E", "F"}
+
+    def security_grade(self, version=None):
+        """A-F grade of the dataset ``version`` a DOI names, for the badge (#59).
+
+        Only the grade of the latest published version is stored (``grade``,
+        the one the dataset page shows), so it is used for that version, for
+        the concept DOI and for datasets without versions (``version=None``).
+
+        An older version is evaluated again from its own workflow YAML. It gets
+        the L4 rules in force today, not those of the day it was published, so
+        its grade can differ from the one it had then if the rules changed.
+        Returns ``None``, and the badge shows no grade, when there is no YAML
+        or it cannot be evaluated.
+        """
+        latest = self.latest_published_dataset_version()
+        if version is None or latest is None or version.id == latest.id:
+            return self.grade
+        workflow_version = version.workflow_version
+        if workflow_version is None:
+            return None
+        try:
+            return L4SecurityEvaluator().evaluate_text(workflow_version.workflow_yaml).grade
+        except (SecurityEvaluationError, YAMLError):
+            return None
 
 
 class WorkflowVersion(db.Model):

@@ -163,6 +163,10 @@ class BaseDataset(db.Model):
         """Files that belong to the dataset. Subclasses override this."""
         return []
 
+    def security_grade(self, version=None):
+        """A-F security grade of ``version`` for the badge (#59). Only workflows have one."""
+        return None
+
     def delete(self):
         db.session.delete(self)
         db.session.commit()

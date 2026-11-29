@@ -2,10 +2,12 @@
 
 The SVG is built here, with no external service, so the badge keeps working
 offline and never leaks the visitor to a third party. Segments are drawn left
-to right; each is as wide as its text plus some padding.
+to right; each is as wide as its text plus some padding. Workflow datasets add
+a last segment with their A-F security grade (#59).
 """
 
 from html import escape
+from typing import Optional
 
 MAX_TITLE_LENGTH = 30
 HEIGHT = 20
@@ -16,6 +18,22 @@ PADDING = 10
 TITLE_COLOR = "#555"
 DOI_COLOR = "#007ec6"
 DOWNLOADS_COLOR = "#4c1"
+
+# Security grade colours (#59), from the shields.io palette. Red matches the
+# D/E/F warning of the dataset page (``security.WARNING_GRADES``). The green is
+# not the downloads one, so the two segments stay apart when side by side.
+GOOD_GRADE_COLOR = "#97ca00"
+FAIR_GRADE_COLOR = "#dfb317"
+WARNING_GRADE_COLOR = "#e05d44"
+UNKNOWN_GRADE_COLOR = "#9f9f9f"
+GRADE_COLORS = {
+    "A": GOOD_GRADE_COLOR,
+    "B": GOOD_GRADE_COLOR,
+    "C": FAIR_GRADE_COLOR,
+    "D": WARNING_GRADE_COLOR,
+    "E": WARNING_GRADE_COLOR,
+    "F": WARNING_GRADE_COLOR,
+}
 
 
 def short_title(title: str) -> str:
@@ -29,13 +47,19 @@ def _downloads_label(downloads: int) -> str:
     return f"{downloads} download" if downloads == 1 else f"{downloads} downloads"
 
 
-def build_badge_svg(title: str, doi: str, downloads: int) -> str:
-    """SVG badge with the short title, the DOI and the number of downloads."""
+def build_badge_svg(title: str, doi: str, downloads: int, grade: Optional[str] = None) -> str:
+    """SVG badge with the short title, the DOI and the number of downloads.
+
+    With a security *grade* (workflow datasets, #59) a last segment shows it in
+    the colour of its band; without one the badge is the same as for UVL.
+    """
     segments = [
         (short_title(title), TITLE_COLOR),
         (doi, DOI_COLOR),
         (_downloads_label(downloads), DOWNLOADS_COLOR),
     ]
+    if grade:
+        segments.append((f"security {grade}", GRADE_COLORS.get(grade, UNKNOWN_GRADE_COLOR)))
 
     rects, texts = [], []
     x = 0

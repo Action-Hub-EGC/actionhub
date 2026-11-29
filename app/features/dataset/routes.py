@@ -170,11 +170,13 @@ def doi_badge(doi):
 
     dataset = resolved.dataset
     downloads = dataset_counter_service.counts(dataset.id)["downloads"]
-    svg = build_badge_svg(title=dataset.ds_meta_data.title, doi=doi, downloads=downloads)
+    # Grade of the version this DOI names; None for UVL and ungraded workflows (#59).
+    grade = dataset.security_grade(resolved.version)
+    svg = build_badge_svg(title=dataset.ds_meta_data.title, doi=doi, downloads=downloads, grade=grade)
     resp = Response(svg, mimetype="image/svg+xml")
     # Short-lived caching (#58): embeds and image proxies reuse the badge for a
     # few minutes, and the ETag lets them revalidate with a 304 afterwards. The
-    # tag is a hash of the SVG, so a new download changes it.
+    # tag is a hash of the SVG, so a new download or a new grade changes it.
     resp.cache_control.public = True
     resp.cache_control.max_age = BADGE_MAX_AGE
     resp.add_etag()
