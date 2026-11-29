@@ -40,6 +40,44 @@ class DatasetCounterService:
             for dataset_id in ids
         }
 
+    def stats(self, dataset_id: int, created_at: datetime, today: datetime | None = None) -> dict:
+        """Totals and monthly downloads and views of one dataset (#70).
+
+        ``total`` is the same ``counts()`` that the dataset page and the API
+        show. ``monthly`` has one entry per UTC month, oldest first, from the
+        month the dataset was created to the current month. A quiet month is
+        an entry with zeros, so the months always add up to ``total``. If a
+        record falls outside that range, the range is widened to include it.
+        """
+        totals = self.counts(dataset_id)
+        found = self.repository.monthly_counts(dataset_id)
+
+        created = as_utc(created_at)
+        today = as_utc(today or datetime.now(timezone.utc))
+        first = min([(created.year, created.month), *found])
+        last = max([(today.year, today.month), *found])
+
+        monthly = []
+        for year, month in _months_between(first, last):
+            counts = found.get((year, month), {})
+            monthly.append(
+                {
+                    "month": f"{year:04d}-{month:02d}",
+                    "downloads": int(counts.get("downloads", 0)),
+                    "views": int(counts.get("views", 0)),
+                }
+            )
+        return {"dataset_id": dataset_id, "total": totals, "monthly": monthly}
+
+
+def _months_between(first: tuple[int, int], last: tuple[int, int]) -> Iterable[tuple[int, int]]:
+    """Every ``(year, month)`` from *first* to *last*, both included."""
+    first_index = first[0] * 12 + first[1] - 1
+    last_index = last[0] * 12 + last[1] - 1
+    for index in range(first_index, last_index + 1):
+        year, month_index = divmod(index, 12)
+        yield year, month_index + 1
+
 
 class MetricsService:
     """Turn repository rows into the dictionary consumed by the profile view."""

@@ -90,6 +90,31 @@ class DatasetCounterRepository:
             result.setdefault(row.dataset_id, {})["views"] = int(row.views)
         return result
 
+    def monthly_counts(self, dataset_id: int) -> dict[tuple[int, int], dict[str, int]]:
+        """Downloads and views of one dataset per ``(year, month)`` (#70).
+
+        It counts the same rows as ``counts()``, grouped by the UTC month of
+        the record (``metrics-audit.md`` §6.2), so the months add up to the
+        totals. Months without rows are absent; the service fills them in.
+        """
+        result: dict[tuple[int, int], dict[str, int]] = {}
+        for model, date_column, metric in (
+            (DSDownloadRecord, DSDownloadRecord.download_date, "downloads"),
+            (DSViewRecord, DSViewRecord.view_date, "views"),
+        ):
+            year = func.extract("year", date_column)
+            month = func.extract("month", date_column)
+            rows = (
+                db.session.query(year.label("year"), month.label("month"), func.count(model.id).label("total"))
+                .filter(model.dataset_id == dataset_id)
+                .group_by(year, month)
+                .all()
+            )
+            for row in rows:
+                key = (int(row.year), int(row.month))
+                result.setdefault(key, {"downloads": 0, "views": 0})[metric] = int(row.total)
+        return result
+
 
 class MetricsRepository:
     """Read-only aggregations over the existing catalog and activity tables.

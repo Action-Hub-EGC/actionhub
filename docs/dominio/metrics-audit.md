@@ -244,6 +244,24 @@ Por tanto, las métricas se nombran `visits` y `downloads`, no `page_views` ni `
   - La migración `005` borra antes los duplicados existentes y conserva la fila más antigua de cada grupo.
 - Las filas con `dataset_id` a `NULL` no cuentan para ningún dataset ni para los totales globales de la portada (`total_dataset_downloads()` y `total_dataset_views()`), así que la suma de las fichas coincide con la portada.
 
+**Implementación #70 (opcional):** `GET /api/v1/datasets/<id>/stats` devuelve las descargas y visitas de un dataset, en total y por mes.
+
+```json
+{
+  "dataset_id": 7,
+  "total": {"downloads": 3, "views": 5},
+  "monthly": [
+    {"month": "2026-10", "downloads": 1, "views": 4},
+    {"month": "2026-11", "downloads": 2, "views": 1}
+  ]
+}
+```
+
+- `total` es el mismo `DatasetCounterService.counts()` de la ficha, explore y `GET /api/v1/datasets/<id>`, así que no puede dar otro número.
+- `monthly` sale de `DatasetCounterRepository.monthly_counts()`, que cuenta las mismas filas agrupadas por mes UTC (§6.2). Por eso la suma de los meses coincide con `total`.
+- La serie va del mes de creación del dataset al mes actual, de más antiguo a más reciente. Los meses sin actividad aparecen con ceros. Si algún registro queda fuera de ese rango (datos importados o un reloj desfasado), el rango se amplía para incluirlo.
+- Sirve datasets UVL y workflow, porque los contadores son de `BaseDataset`. Un id que no existe responde `404` con `{"message": "Dataset not found"}`.
+
 ### 6.4. Registros sin recurso vivo
 
 `dataset_id` y `file_id` son nullable, pero las claves foráneas de MariaDB **impiden** borrar un workflow o un archivo que todavía tenga registros: `DataSet.delete()` (`app/features/dataset/models.py:83-85`) falla con `IntegrityError` si hay actividad, porque no existe `ON DELETE CASCADE`. En la práctica no deberían existir huérfanos. Sí pueden existir filas con `dataset_id` o `file_id` a `NULL` si una escritura no valida el recurso.
