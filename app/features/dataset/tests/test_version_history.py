@@ -100,6 +100,33 @@ def test_version_history_shows_latest_badge_and_all_published_versions(test_clie
     assert len(history.find_all(id="latest-version-badge")) == 1
 
 
+def test_old_version_shows_warning_and_link_to_latest(test_client):
+    with test_client.application.app_context():
+        _versioned_dataset(_owner("history-old@example.com"))
+
+    soup = _page(test_client, "10.1234/v1")
+    warning = soup.find(id="older-version-warning")
+
+    assert warning is not None
+    assert "version 1" in warning.get_text()
+    assert "version 2" in warning.get_text()
+    assert warning.find("a")["href"].endswith("/doi/10.1234/v2/")
+    assert soup.find(id="latest-version-badge").parent.find("strong").get_text() == "Version 2"
+
+
+def test_latest_and_concept_dois_do_not_show_the_older_warning(test_client):
+    with test_client.application.app_context():
+        _versioned_dataset(_owner("history-latest@example.com"))
+
+    latest = _page(test_client, "10.1234/v2")
+    concept = _page(test_client, "10.1234/concept")
+
+    assert latest.find(id="older-version-warning") is None
+    assert concept.find(id="older-version-warning") is None
+    assert latest.find(id="latest-version-badge") is not None
+    assert concept.find(id="latest-version-badge") is not None
+
+
 def test_workflow_history_shows_the_grade_of_each_version(test_app, test_client, clean_database):
     with test_app.app_context():
         owner = _owner("history-workflow@example.com")
@@ -150,3 +177,4 @@ def test_workflow_history_shows_the_grade_of_each_version(test_app, test_client,
     assert history.find(id="grade-version-1").get_text(strip=True) == "Grade F"
     # v1 keeps its own grade; the dataset's stored A is not reused for it.
     assert history.find(id="grade-version-1")["data-grade"] == "F"
+    assert soup.find(id="older-version-warning") is not None

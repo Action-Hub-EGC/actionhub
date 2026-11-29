@@ -19,6 +19,15 @@
 {% block content %}
 
 {% set latest_version = dataset.latest_published_dataset_version() %}
+{% set viewing_version = dataset_version if dataset_version is defined and dataset_version else latest_version %}
+{% if viewing_version and latest_version and viewing_version.id != latest_version.id %}
+<div class="alert alert-warning" id="older-version-warning" role="alert">
+    You are viewing version {{ viewing_version.number }}. The latest version is
+    <a href="{{ url_for('dataset.subdomain_index', doi=latest_version.doi) }}">
+        version {{ latest_version.number }}
+    </a>.
+</div>
+{% endif %}
 
 <div class="row mb-3">
 
