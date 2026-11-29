@@ -131,6 +131,21 @@ class BaseDataset(db.Model):
                 return version
         return None
 
+    def resolve_download_version(self, version_number: int | None):
+        """Return ``(version, is_older)`` for an optional explicit version number (#44).
+
+        Raises ``LookupError`` if the requested version does not exist or is
+        still an unpublished draft.
+        """
+        if version_number is None:
+            return None, False
+        version = self.get_version_by_number(version_number)
+        if version is None or not version.is_published():
+            raise LookupError(f"Published version {version_number} not found")
+        latest = self.latest_published_dataset_version()
+        is_older = latest is not None and version.id != latest.id
+        return version, is_older
+
     def current_dataset_version(self):
         """Version shown to visitors: the latest published one, else the latest draft (#38).
 
@@ -290,6 +305,13 @@ class UVLDataset(BaseDataset):
         if scoped or version.number != 1:
             return scoped
         return [fm for fm in self.feature_models if fm.dataset_version_id is None]
+
+    def files_for_version(self, version=None):
+        """Files of ``version``, or of the latest published version by default."""
+        version = version or self.latest_published_dataset_version()
+        if version is None:
+            return []
+        return [file for fm in self.feature_models_for_version(version) for file in fm.files]
 
     def files(self):
         """Files of the current version, so a new version never doubles the count (#38)."""

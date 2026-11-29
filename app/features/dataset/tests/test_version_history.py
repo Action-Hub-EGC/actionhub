@@ -95,7 +95,7 @@ def test_version_history_shows_latest_badge_and_all_published_versions(test_clie
     assert "Version 2" in history.get_text()
     assert "Version 1" in history.get_text()
     assert "Second release" in history.get_text()
-    assert [link["href"] for link in history.find_all("a")] == ["/doi/10.1234/v2/", "/doi/10.1234/v1/"]
+    assert [link["href"] for link in history.select('a[href^="/doi/"]')] == ["/doi/10.1234/v2/", "/doi/10.1234/v1/"]
     assert history.find(id="latest-version-badge") is not None
     assert len(history.find_all(id="latest-version-badge")) == 1
 

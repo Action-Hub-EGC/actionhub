@@ -161,7 +161,7 @@
             </div>
 
             {% if dataset.ds_meta_data.dataset_doi %}
-            {% set shown_version = dataset_version if dataset_version is defined and dataset_version else dataset.latest_published_dataset_version() %}
+            {% set shown_version = viewing_version %}
             {% set version_doi = shown_version.doi if (shown_version and shown_version.doi) else dataset.ds_meta_data.dataset_doi %}
             {% set version_doi_url = dataset.get_doi_url(version_doi) %}
             {% set concept_doi = dataset.ds_meta_data.concept_doi %}
@@ -238,12 +238,24 @@
                                 <p class="mb-0 mt-1">{{ version.change_note }}</p>
                                 {% endif %}
                             </div>
-                            {% if dataset.type == 'workflow' and version.workflow_version %}
-                            {% set grade = version.workflow_version.security_grade %}
-                            {% if grade %}
-                            <span class="badge bg-dark" title="Security grade of this version">Grade {{ grade }}</span>
-                            {% endif %}
-                            {% endif %}
+                            <div class="d-flex align-items-center gap-2">
+                                {% if dataset.type == 'workflow' and version.workflow_version %}
+                                {% set grade = version.workflow_version.security_grade %}
+                                {% if grade %}
+                                <span class="badge bg-dark" id="grade-version-{{ version.number }}" data-grade="{{ grade }}"
+                                    title="Security grade of this version">Grade {{ grade }}</span>
+                                {% endif %}
+                                {% endif %}
+                                {% set version_is_latest = latest_version and version.id == latest_version.id %}
+                                {% if dataset.type == 'workflow' %}
+                                    {% set version_download_url = url_for('workflow.download', dataset_id=dataset.id) if version_is_latest else url_for('workflow.download', dataset_id=dataset.id, version_number=version.number) %}
+                                {% else %}
+                                    {% set version_download_url = url_for('dataset.download_dataset', dataset_id=dataset.id) if version_is_latest else url_for('dataset.download_dataset', dataset_id=dataset.id, version_number=version.number) %}
+                                {% endif %}
+                                <a href="{{ version_download_url }}" class="badge bg-light text-dark border text-decoration-none" id="download-version-{{ version.number }}">
+                                    <i data-feather="download"></i> Download
+                                </a>
+                            </div>
                         </div>
                     </div>
                     {% endfor %}

@@ -1,6 +1,6 @@
 {% set active_version = viewing_version if viewing_version is defined else none %}
 {% set active_is_older = is_older_version if is_older_version is defined else false %}
-{% set shown_wf_version = active_version.workflow_version if (active_version and active_version.workflow_version) else dataset.latest_version() %}
+{% set shown_wf_version = active_version.workflow_version if active_is_older else (active_version.workflow_version if (active_version and active_version.workflow_version) else dataset.latest_version()) %}
 {% set meta = shown_wf_version.workflow_metadata if shown_wf_version else dataset.workflow_metadata() %}
 {% set shown_grade = shown_wf_version.security_grade if (active_is_older and shown_wf_version) else dataset.grade %}
 {% set shown_warning = shown_grade in ['D', 'E', 'F'] if active_is_older else dataset.has_security_warning() %}

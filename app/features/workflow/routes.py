@@ -94,14 +94,12 @@ def publish(dataset_id):
 def download(dataset_id, version_number=None):
     """Download the package of one version (latest published by default) as a ``.zip``."""
     workflow = workflow_service.get_or_404(dataset_id)
-    latest = workflow.latest_published_dataset_version()
-    version = None
-    is_older = False
-    if version_number is not None:
-        version = workflow.get_version_by_number(version_number)
-        if version is None or not version.is_published():
-            abort(404)
-        is_older = latest is not None and version.id != latest.id
+    try:
+        version, is_older = workflow.resolve_download_version(version_number)
+    except LookupError:
+        abort(404)
+    if version is not None and version.workflow_version is None:
+        abort(404)
 
     try:
         archive = workflow_service.build_package_archive(workflow, version=version)
