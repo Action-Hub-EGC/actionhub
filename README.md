@@ -15,6 +15,7 @@ En desarrollo. **M2 · Producto** cerrado el 23 de noviembre de 2026; siguiente 
 - [Diario del equipo](docs/diario/)
 - [Decisiones de arquitectura](docs/adr/)
 - [fakenodo: Zenodo simulado para desarrollo](fakenodo/README.md)
+- [Despliegue a staging](docs/deployment/staging.md)
 - [Issues del proyecto](https://github.com/Action-Hub-EGC/actionhub/issues)
 - [Documentación de UVLHub](https://docs.uvlhub.io/)
 
@@ -68,6 +69,12 @@ docker compose -f docker/docker-compose.dev.yml exec web rosemary db:seed -y
 
 `rosemary db:seed` crea dos usuarios (`user1@example.com` y `user2@example.com`, contraseña `1234`), cuatro datasets UVL y seis workflows de ejemplo con notas de seguridad de la A a la F (ver [formato de paquete](docs/dominio/workflow-package.md#datos-de-ejemplo)).
 
+## Staging
+
+Entorno desplegado desde `trunk` en Render: `<pendiente>`.
+
+Cada push a `trunk` con el CI en verde se despliega y pasa un smoke test ([`CD_staging.yml`](.github/workflows/CD_staging.yml)). La guía de [despliegue a staging](docs/deployment/staging.md) explica cómo montarlo, qué variables hacen falta y cómo lanzar el smoke a mano.
+
 ## Estructura
 
 ```text
@@ -76,7 +83,7 @@ fakenodo/       servicio que simula la API de Zenodo en desarrollo
 rosemary/       CLI de generación de features
 docker/         compose, imágenes y entrypoints
 migrations/     migraciones de Alembic
-scripts/        espera de base de datos y utilidades
+scripts/        espera de base de datos, smoke test y utilidades
 tests/          pruebas
 docs/           documentación del equipo
 .github/        CI y plantillas de issues

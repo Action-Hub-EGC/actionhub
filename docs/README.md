@@ -9,6 +9,7 @@
 | Auditoría de llamadas a Zenodo | [zenodo-api-audit.md](zenodo-api-audit.md) |
 | Análisis de seguridad | [seguridad.md](seguridad.md) |
 | Guía de fakenodo | [../fakenodo/README.md](../fakenodo/README.md) |
+| Despliegue a staging | [deployment/staging.md](deployment/staging.md) |
 | Tablero | https://github.com/orgs/Action-Hub-EGC/projects/1 |
 
 El acta recoge los acuerdos de organización. El diario recoge las decisiones y las actas de reunión. Los ADR justifican las decisiones técnicas.
