@@ -31,6 +31,7 @@ def create_app(config_name: str = "development") -> Flask:
 
     ConfigManager(app).load_config(config_name=config_name)
     _apply_database_port(app)
+    _apply_engine_options(app)
     # Public address of the site, used to build absolute links (dataset DOI
     # URLs, embeddable badges). Set PREFERRED_URL_SCHEME=https behind TLS.
     app.config["DOMAIN"] = os.getenv("DOMAIN", "localhost")
@@ -72,6 +73,47 @@ def _apply_database_port(app: Flask) -> None:
     except ValueError as exc:
         raise RuntimeError(f"MARIADB_PORT must be an integer, got {port!r}") from exc
     app.config["SQLALCHEMY_DATABASE_URI"] = url.set(port=port_number).render_as_string(hide_password=False)
+
+
+# Seconds after which a pooled connection is replaced, below the idle timeout of
+# hosted databases such as filess.io, which close connections left idle.
+POOL_RECYCLE_SECONDS = 280
+
+
+def _apply_engine_options(app: Flask) -> None:
+    """Keep pooled connections alive and, when asked, cap how many there are.
+
+    ``pool_pre_ping`` tests a connection before handing it out and
+    ``pool_recycle`` replaces it after ``POOL_RECYCLE_SECONDS``. A hosted
+    database that drops idle connections, like the filess.io one staging
+    uses, otherwise fails the first query after a quiet spell with "MySQL
+    server has gone away".
+
+    ``DB_POOL_SIZE`` and ``DB_MAX_OVERFLOW`` size the pool of each process for
+    plans with a low ``max_user_connections`` (5 on filess.io). Unset, the
+    SQLAlchemy defaults (5 + 10 overflow) stay, so local and CI runs do not
+    change. Options already in ``SQLALCHEMY_ENGINE_OPTIONS`` win. As with the
+    port, only a MySQL/MariaDB URI is touched: SQLite has no such pool.
+    """
+    uri = app.config.get("SQLALCHEMY_DATABASE_URI")
+    if not uri or not make_url(uri).drivername.startswith("mysql"):
+        return
+    options = dict(app.config.get("SQLALCHEMY_ENGINE_OPTIONS") or {})
+    options.setdefault("pool_pre_ping", True)
+    options.setdefault("pool_recycle", POOL_RECYCLE_SECONDS)
+    # pool_size 0 would mean "no limit" to SQLAlchemy, the opposite of the intent.
+    for variable, option, minimum in (("DB_POOL_SIZE", "pool_size", 1), ("DB_MAX_OVERFLOW", "max_overflow", 0)):
+        value = (os.getenv(variable) or "").strip()
+        if not value:
+            continue
+        try:
+            number = int(value)
+        except ValueError as exc:
+            raise RuntimeError(f"{variable} must be an integer, got {value!r}") from exc
+        if number < minimum:
+            raise RuntimeError(f"{variable} must be at least {minimum}, got {number}")
+        options[option] = number
+    app.config["SQLALCHEMY_ENGINE_OPTIONS"] = options
 
 
 def _setup_jinja_globals(app: Flask) -> None:

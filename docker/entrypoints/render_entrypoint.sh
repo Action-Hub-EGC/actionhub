@@ -59,5 +59,10 @@ fi
 
 # Start the application using Gunicorn on the port Render assigns through PORT,
 # or on 80 when the variable is not set (a plain "docker run").
+# One worker unless GUNICORN_WORKERS says otherwise: each worker has its own
+# connection pool (DB_POOL_SIZE + DB_MAX_OVERFLOW), and the staging database
+# allows 5 connections in all. Pinned here because gunicorn would otherwise
+# read WEB_CONCURRENCY, which the platform may set.
 # Set the logging level to info and the timeout to 3600 seconds
-exec gunicorn --bind "0.0.0.0:${PORT:-80}" app:app --log-level info --timeout 3600
+exec gunicorn --bind "0.0.0.0:${PORT:-80}" --workers "${GUNICORN_WORKERS:-1}" app:app \
+    --log-level info --timeout 3600
