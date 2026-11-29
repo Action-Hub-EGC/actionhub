@@ -1,22 +1,28 @@
-{% set meta = dataset.workflow_metadata() %}
+{% set active_version = viewing_version if viewing_version is defined else none %}
+{% set active_is_older = is_older_version if is_older_version is defined else false %}
+{% set shown_wf_version = active_version.workflow_version if (active_version and active_version.workflow_version) else dataset.latest_version() %}
+{% set meta = shown_wf_version.workflow_metadata if shown_wf_version else dataset.workflow_metadata() %}
+{% set shown_grade = shown_wf_version.security_grade if (active_is_older and shown_wf_version) else dataset.grade %}
+{% set shown_warning = shown_grade in ['D', 'E', 'F'] if active_is_older else dataset.has_security_warning() %}
+{% set block_download_url = url_for('workflow.download', dataset_id=dataset.id, version_number=active_version.number) if active_is_older else url_for('workflow.download', dataset_id=dataset.id) %}
 <div class="list-group">
 
     <div class="list-group-item">
         <div class="row">
             <div class="col-12 d-flex justify-content-between align-items-center">
                 <h4 style="margin-bottom: 0px">Workflow</h4>
-                {% if dataset.grade %}
-                <span class="badge bg-dark fs-6">{{ dataset.grade }}</span>
+                {% if shown_grade %}
+                <span class="badge bg-dark fs-6">{{ shown_grade }}</span>
                 {% endif %}
             </div>
         </div>
         <div class="mt-2">
             <div><span class="text-secondary">Estado:</span> {{ dataset.validation_status }}</div>
             <div><span class="text-secondary">Versiones:</span> {{ dataset.versions|length }}</div>
-            <div><span class="text-secondary">Archivos:</span> {{ dataset.get_files_count() }}</div>
-            {% if dataset.has_security_warning() %}
+            <div><span class="text-secondary">Archivos:</span> {{ dataset.get_files_count(active_version) }}</div>
+            {% if shown_warning %}
             <div class="alert alert-warning py-2 px-3 mt-2 mb-0 small" role="alert">
-                <strong>Advertencia de seguridad:</strong> calificación {{ dataset.grade }}. Revisa el detalle antes de usarlo.
+                <strong>Advertencia de seguridad:</strong> calificación {{ shown_grade }}. Revisa el detalle antes de usarlo.
             </div>
             {% endif %}
         </div>
@@ -60,7 +66,7 @@
             Ver detalle del workflow
         </a>
         {% if dataset.versions %}
-        <a href="{{ url_for('workflow.download', dataset_id=dataset.id) }}" class="btn btn-outline-secondary btn-sm">
+        <a href="{{ block_download_url }}" class="btn btn-outline-secondary btn-sm">
             <i data-feather="download"></i> Descargar paquete (.zip)
         </a>
         {% endif %}

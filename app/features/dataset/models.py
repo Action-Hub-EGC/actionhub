@@ -124,6 +124,13 @@ class BaseDataset(db.Model):
             reverse=True,
         )
 
+    def get_version_by_number(self, number: int):
+        """Return the ``DatasetVersion`` with ``number``, or ``None`` (#44)."""
+        for version in self.dataset_versions:
+            if version.number == number:
+                return version
+        return None
+
     def current_dataset_version(self):
         """Version shown to visitors: the latest published one, else the latest draft (#38).
 
@@ -161,16 +168,18 @@ class BaseDataset(db.Model):
             return record_url(self.ds_meta_data.deposition_id)
         return None
 
-    def get_files_count(self):
-        return len(self.files())
+    def get_files_count(self, version=None):
+        files = self.files_for_version(version) if version is not None else self.files()
+        return len(files)
 
-    def get_file_total_size(self):
-        return sum(file.size for file in self.files())
+    def get_file_total_size(self, version=None):
+        files = self.files_for_version(version) if version is not None else self.files()
+        return sum(file.size for file in files)
 
-    def get_file_total_size_for_human(self):
+    def get_file_total_size_for_human(self, version=None):
         from app.features.dataset.services import SizeService
 
-        return SizeService().get_human_readable_size(self.get_file_total_size())
+        return SizeService().get_human_readable_size(self.get_file_total_size(version))
 
     def get_doi_url(self, doi: str) -> str:
         from app.features.dataset.services import DataSetService
@@ -272,6 +281,15 @@ class UVLDataset(BaseDataset):
         if current is None:
             return list(self.feature_models)
         return [fm for fm in self.feature_models if fm.dataset_version_id in (None, current.id)]
+
+    def feature_models_for_version(self, version=None):
+        """Feature models of ``version``, or of the current version by default (#44)."""
+        if version is None:
+            return self.current_feature_models()
+        scoped = [fm for fm in self.feature_models if fm.dataset_version_id == version.id]
+        if scoped or version.number != 1:
+            return scoped
+        return [fm for fm in self.feature_models if fm.dataset_version_id is None]
 
     def files(self):
         """Files of the current version, so a new version never doubles the count (#38)."""

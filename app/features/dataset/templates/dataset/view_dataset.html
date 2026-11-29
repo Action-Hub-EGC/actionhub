@@ -20,7 +20,8 @@
 
 {% set latest_version = dataset.latest_published_dataset_version() %}
 {% set viewing_version = dataset_version if dataset_version is defined and dataset_version else latest_version %}
-{% if viewing_version and latest_version and viewing_version.id != latest_version.id %}
+{% set is_older_version = viewing_version and latest_version and viewing_version.id != latest_version.id %}
+{% if is_older_version %}
 <div class="alert alert-warning" id="older-version-warning" role="alert">
     You are viewing version {{ viewing_version.number }}. The latest version is
     <a href="{{ url_for('dataset.subdomain_index', doi=latest_version.doi) }}">
@@ -240,8 +241,7 @@
                             {% if dataset.type == 'workflow' and version.workflow_version %}
                             {% set grade = version.workflow_version.security_grade %}
                             {% if grade %}
-                            <span class="badge bg-dark" id="grade-version-{{ version.number }}" data-grade="{{ grade }}"
-                                title="Security grade of this version">Grade {{ grade }}</span>
+                            <span class="badge bg-dark" title="Security grade of this version">Grade {{ grade }}</span>
                             {% endif %}
                             {% endif %}
                         </div>
@@ -308,9 +308,18 @@
         {% endfor %}
 
         {# Workflows download their package as uploaded (#21); UVL datasets keep /dataset/download. #}
-        <a href="{{ url_for('workflow.download', dataset_id=dataset.id) if dataset.type == 'workflow' else '/dataset/download/' ~ dataset.id }}" class="btn btn-primary mt-3" style="border-radius: 5px;">
+        {% if dataset.type == 'workflow' %}
+            {% set main_download_url = url_for('workflow.download', dataset_id=dataset.id, version_number=viewing_version.number) if is_older_version else url_for('workflow.download', dataset_id=dataset.id) %}
+        {% else %}
+            {% set main_download_url = url_for('dataset.download_dataset', dataset_id=dataset.id, version_number=viewing_version.number) if is_older_version else url_for('dataset.download_dataset', dataset_id=dataset.id) %}
+        {% endif %}
+        <a href="{{ main_download_url }}" class="btn btn-primary mt-3" id="download-dataset-button" style="border-radius: 5px;">
             <i data-feather="download" class="center-button-icon"></i>
-            Download all ({{ dataset.get_file_total_size_for_human() }})
+            {% if is_older_version %}
+            Download version {{ viewing_version.number }} ({{ dataset.get_file_total_size_for_human(viewing_version) }})
+            {% else %}
+            Download all ({{ dataset.get_file_total_size_for_human(viewing_version) }})
+            {% endif %}
         </a>
 
         {% if counts %}

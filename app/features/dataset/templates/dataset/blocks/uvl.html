@@ -1,3 +1,5 @@
+{% set active_version = viewing_version if viewing_version is defined else none %}
+{% set shown_feature_models = dataset.feature_models_for_version(active_version) %}
 <div class="list-group">
 
     <div class="list-group-item">
@@ -5,7 +7,7 @@
         <div class="row">
             <div class="col-12 d-flex justify-content-between align-items-center">
                 <h4 style="margin-bottom: 0px">UVL models</h4>
-                <h4 style="margin-bottom: 0px;"><span class="badge bg-dark">{{ dataset.get_files_count() }}</span></h4>
+                <h4 style="margin-bottom: 0px;"><span class="badge bg-dark">{{ dataset.get_files_count(active_version) }}</span></h4>
             </div>
         </div>
 
@@ -13,7 +15,7 @@
     </div>
 
 
-    {% for feature_model in dataset.current_feature_models() %}
+    {% for feature_model in shown_feature_models %}
         {% for file in feature_model.files %}
             <div class="list-group-item">
 

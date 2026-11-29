@@ -86,19 +86,48 @@ def delete():
     return jsonify(payload), result["code"]
 
 
+def _resolve_download_version(dataset, version_number: int | None):
+    """Return ``(version, is_older)`` for a download route (#44).
+
+    Explicit version URLs serve only published versions so open drafts never
+    leak. When the requested version is older than the latest published one,
+    ``is_older`` is ``True`` so the download is not counted as a download of
+    the latest version.
+    """
+    latest = dataset.latest_published_dataset_version()
+    if version_number is None:
+        return None, False
+    version = dataset.get_version_by_number(version_number)
+    if version is None or not version.is_published():
+        abort(404)
+    is_older = latest is not None and version.id != latest.id
+    return version, is_older
+
+
 @dataset_bp.route("/dataset/download/<int:dataset_id>", methods=["GET"])
-def download_dataset(dataset_id):
+@dataset_bp.route("/dataset/download/<int:dataset_id>/v/<int:version_number>", methods=["GET"])
+def download_dataset(dataset_id, version_number=None):
     dataset = dataset_service.get_or_404(dataset_id)
-    tmp_dir, zip_name = dataset_service.build_download_archive(dataset)
+    version, is_older = _resolve_download_version(dataset, version_number)
+    tmp_dir, zip_name = dataset_service.build_download_archive(dataset, version=version)
 
-    cookie = request.cookies.get("download_cookie") or str(uuid.uuid4())
-    resp = make_response(send_from_directory(tmp_dir, zip_name, as_attachment=True, mimetype="application/zip"))
-    if not request.cookies.get("download_cookie"):
-        # Two years, matching hubfile: a session cookie made the download
-        # dedupe reset whenever the browser closed.
-        resp.set_cookie("download_cookie", cookie, max_age=60 * 60 * 24 * 365 * 2)
-
-    DSDownloadRecordService().record_download(current_user, dataset_id, cookie)
+    download_name = f"dataset_{dataset.id}_v{version.number}.zip" if version is not None else zip_name
+    resp = make_response(
+        send_from_directory(
+            tmp_dir,
+            zip_name,
+            as_attachment=True,
+            download_name=download_name,
+            mimetype="application/zip",
+        )
+    )
+    if not is_older:
+        cookie = request.cookies.get("download_cookie") or str(uuid.uuid4())
+        if not request.cookies.get("download_cookie"):
+            # Two years, matching hubfile: a session cookie made the download
+            # dedupe reset whenever the browser closed.
+            resp.set_cookie("download_cookie", cookie, max_age=60 * 60 * 24 * 365 * 2)
+        DSDownloadRecordService().record_download(current_user, dataset_id, cookie)
     return resp
 
 

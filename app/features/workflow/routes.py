@@ -90,11 +90,21 @@ def publish(dataset_id):
 
 
 @workflow_bp.route("/workflow/<int:dataset_id>/download")
-def download(dataset_id):
-    """Download the package of the latest published version, or the latest draft, as a ``.zip``."""
+@workflow_bp.route("/workflow/<int:dataset_id>/v/<int:version_number>/download")
+def download(dataset_id, version_number=None):
+    """Download the package of one version (latest published by default) as a ``.zip``."""
     workflow = workflow_service.get_or_404(dataset_id)
+    latest = workflow.latest_published_dataset_version()
+    version = None
+    is_older = False
+    if version_number is not None:
+        version = workflow.get_version_by_number(version_number)
+        if version is None or not version.is_published():
+            abort(404)
+        is_older = latest is not None and version.id != latest.id
+
     try:
-        archive = workflow_service.build_package_archive(workflow)
+        archive = workflow_service.build_package_archive(workflow, version=version)
     except FileNotFoundError:
         logger.exception("Workflow %s has files missing on disk", dataset_id)
         abort(404)
@@ -102,12 +112,13 @@ def download(dataset_id):
         abort(404)
     data, filename = archive
 
-    # Same cookie and download record as the dataset download, so both count alike (#67).
-    cookie = request.cookies.get("download_cookie") or str(uuid.uuid4())
     response = make_response(
         send_file(BytesIO(data), mimetype="application/zip", as_attachment=True, download_name=filename)
     )
-    if not request.cookies.get("download_cookie"):
-        response.set_cookie("download_cookie", cookie, max_age=60 * 60 * 24 * 365 * 2)
-    download_record_service.record_download(current_user, dataset_id, cookie)
+    if not is_older:
+        # Same cookie and download record as the dataset download, so both count alike (#67).
+        cookie = request.cookies.get("download_cookie") or str(uuid.uuid4())
+        if not request.cookies.get("download_cookie"):
+            response.set_cookie("download_cookie", cookie, max_age=60 * 60 * 24 * 365 * 2)
+        download_record_service.record_download(current_user, dataset_id, cookie)
     return response
