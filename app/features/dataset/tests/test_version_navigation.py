@@ -26,6 +26,7 @@ from app.features.hubfile.models import Hubfile
 from app.features.hubfile.services import HubfileService
 from app.features.metrics.services import DatasetCounterService
 from app.features.workflow.lifecycle import WorkflowPublicationService
+from app.features.workflow.models import WorkflowDataset
 from app.features.workflow.services import WorkflowDatasetService
 from app.features.workflow.tests.test_package import MANIFEST, make_zip
 from fakenodo.app import create_app as create_fakenodo
@@ -240,10 +241,8 @@ def test_workflow_multi_version_history_grades_warnings_dois_and_downloads(test_
     v1_soup = _soup(test_client, f"/doi/{v1_doi}/")
     history = v1_soup.find(id="version-history")
     assert [e["id"] for e in history.select('.list-group-item[id^="version-"]')] == ["version-2", "version-1"]
-    assert [b.get_text(strip=True) for b in history.find_all("span", class_="badge bg-dark")] == [
-        "Grade A",
-        "Grade F",
-    ]
+    assert history.find(id="grade-version-2").get_text(strip=True) == "Grade A"
+    assert history.find(id="grade-version-1").get_text(strip=True) == "Grade F"
     assert "Harden permissions and pin actions" in history.get_text()
     assert v1_soup.find(id="older-version-warning") is not None
     assert "Advertencia de seguridad" in v1_soup.get_text()
@@ -306,3 +305,79 @@ def test_doi_mapping_redirect_coexists_with_version_history_and_concept_doi(test
     unknown = test_client.get("/doi/10.5072/nonexistent.999/")
     assert unknown.status_code == 404
     assert "10.5072/nonexistent.999" in unknown.get_data(as_text=True)
+
+
+def test_legacy_uvl_v1_without_version_fk_and_workflow_without_workflow_version(test_client, uploads):
+    with test_client.application.app_context():
+        owner = UserRepository().create(email="nav-legacy@example.com", password="secret")
+
+        uvl_meta = DSMetaData(
+            title="Legacy UVL",
+            description="Pre-#37 UVL dataset",
+            publication_type=PublicationType.NONE,
+            dataset_doi="10.5072/legacy-uvl.v1",
+        )
+        db.session.add(uvl_meta)
+        db.session.flush()
+        uvl = DataSet(user_id=owner.id, ds_meta_data_id=uvl_meta.id)
+        db.session.add(uvl)
+        db.session.flush()
+        uvl_v1 = DatasetVersion(
+            dataset_id=uvl.id,
+            number=1,
+            doi="10.5072/legacy-uvl.v1",
+            created_at=datetime(2024, 1, 1),
+            published_at=datetime(2024, 1, 1, 12),
+        )
+        db.session.add(uvl_v1)
+        db.session.flush()
+        fm_meta = FMMetaData(
+            uvl_filename="legacy.uvl",
+            title="Legacy model",
+            description="No dataset_version_id",
+            publication_type=PublicationType.NONE,
+        )
+        db.session.add(fm_meta)
+        db.session.flush()
+        fm = FeatureModel(data_set_id=uvl.id, dataset_version_id=None, fm_meta_data_id=fm_meta.id)
+        db.session.add(fm)
+        db.session.flush()
+        content = b"features\n    LegacyRoot\n"
+        db.session.add(Hubfile(name="legacy.uvl", checksum="legacy-sum", size=len(content), feature_model_id=fm.id))
+        db.session.flush()
+
+        assert uvl.get_files_count(uvl_v1) == 1
+        assert uvl.get_file_total_size(uvl_v1) == len(content)
+
+        wf_meta = DSMetaData(
+            title="Legacy Workflow",
+            description="Pre-#36 workflow version",
+            publication_type=PublicationType.NONE,
+            dataset_doi="10.5072/legacy-wf.v2",
+        )
+        db.session.add(wf_meta)
+        db.session.flush()
+        workflow = WorkflowDataset(
+            user_id=owner.id,
+            ds_meta_data_id=wf_meta.id,
+            manifest_json="{}",
+            validation_status="published",
+        )
+        db.session.add(workflow)
+        db.session.flush()
+        db.session.add(
+            DatasetVersion(
+                dataset_id=workflow.id,
+                number=1,
+                doi="10.5072/legacy-wf.v1",
+                created_at=datetime(2024, 1, 1),
+                published_at=datetime(2024, 1, 1, 12),
+            )
+        )
+        db.session.commit()
+        workflow_id = workflow.id
+
+    uvl_page = _soup(test_client, "/doi/10.5072/legacy-uvl.v1/")
+    assert "legacy.uvl" in uvl_page.get_text()
+    assert f"{len(content)} bytes" in uvl_page.find(id="download-dataset-button").get_text()
+    assert test_client.get(f"/workflow/{workflow_id}/v/1/download").status_code == 404
