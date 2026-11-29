@@ -37,6 +37,9 @@ chico sundermann">
 							<p class="lead">
 								Page Not Found
 							</p>
+							{% if message %}
+							<p id="not-found-message">{{ message }}</p>
+							{% endif %}
 
 						</div>
 

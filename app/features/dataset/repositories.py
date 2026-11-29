@@ -76,6 +76,9 @@ class DSMetaDataRepository(BaseRepository):
     def filter_by_doi(self, doi: str) -> Optional[DSMetaData]:
         return self.model.query.filter_by(dataset_doi=doi).first()
 
+    def filter_by_concept_doi(self, doi: str) -> Optional[DSMetaData]:
+        return self.model.query.filter_by(concept_doi=doi).first()
+
 
 class DatasetVersionRepository(BaseRepository):
     def __init__(self):
@@ -83,6 +86,10 @@ class DatasetVersionRepository(BaseRepository):
 
     def get_by_dataset_and_number(self, dataset_id: int, number: int) -> Optional[DatasetVersion]:
         return self.model.query.filter_by(dataset_id=dataset_id, number=number).first()
+
+    def get_by_doi(self, doi: str) -> Optional[DatasetVersion]:
+        """Published version with this DOI. Drafts have no DOI, so they never match."""
+        return self.model.query.filter_by(doi=doi).first()
 
     def next_number(self, dataset_id: int) -> int:
         last = self.model.query.filter_by(dataset_id=dataset_id).order_by(self.model.number.desc()).first()

@@ -3,6 +3,7 @@ import logging
 import os
 import shutil
 import uuid
+from dataclasses import dataclass
 from datetime import datetime
 from typing import Optional
 
@@ -11,7 +12,7 @@ from flask_login import current_user
 from splent_framework.services.BaseService import BaseService
 
 from app.features.auth.services import AuthenticationService
-from app.features.dataset.models import BaseDataset, DSMetaData, UVLDataset
+from app.features.dataset.models import BaseDataset, DatasetVersion, DSMetaData, UVLDataset
 from app.features.dataset.repositories import (
     AuthorRepository,
     DataSetRepository,
@@ -365,6 +366,60 @@ class DOIMappingService(BaseService):
             return doi_mapping.dataset_doi_new
         else:
             return None
+
+
+@dataclass(frozen=True)
+class ResolvedDOI:
+    """Dataset and version that a DOI names (#40).
+
+    ``version`` is the version the DOI belongs to. For a concept DOI it is the
+    latest published version, and ``is_concept`` is true. It is ``None`` only
+    for datasets that have no ``dataset_version`` rows.
+    """
+
+    dataset: BaseDataset
+    version: Optional[DatasetVersion]
+    is_concept: bool = False
+
+
+class DOIResolutionService:
+    """Resolve a DOI to its dataset and version (#40, ``versioning-design.md`` §5.5).
+
+    ``/doi/<doi>/`` checks ``DOIMapping`` first and redirects, as before. When
+    the DOI is not mapped, this service looks it up in this order:
+
+    1. ``dataset_version.doi``: the version with that DOI, also when a newer
+       one has been published since. Old DOIs keep working without writing
+       each of them to ``DOIMapping``.
+    2. ``ds_meta_data.concept_doi``: the latest published version.
+    3. ``ds_meta_data.dataset_doi``: datasets without version rows.
+
+    Returns ``None`` when nothing matches, and the route answers 404.
+    """
+
+    def __init__(self):
+        self.version_repository = DatasetVersionRepository()
+        self.dsmetadata_repository = DSMetaDataRepository()
+
+    def resolve(self, doi: str) -> Optional[ResolvedDOI]:
+        if not doi:
+            return None
+
+        version = self.version_repository.get_by_doi(doi)
+        if version is not None:
+            return ResolvedDOI(dataset=version.dataset, version=version)
+
+        metadata = self.dsmetadata_repository.filter_by_concept_doi(doi)
+        if metadata is not None and metadata.data_set is not None:
+            dataset = metadata.data_set
+            return ResolvedDOI(dataset=dataset, version=dataset.latest_published_dataset_version(), is_concept=True)
+
+        metadata = self.dsmetadata_repository.filter_by_doi(doi)
+        if metadata is not None and metadata.data_set is not None:
+            dataset = metadata.data_set
+            return ResolvedDOI(dataset=dataset, version=dataset.latest_published_dataset_version())
+
+        return None
 
 
 class SizeService:

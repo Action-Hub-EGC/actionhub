@@ -21,8 +21,8 @@ from app.features.dataset.forms import DataSetForm
 from app.features.dataset.services import (
     DataSetService,
     DOIMappingService,
+    DOIResolutionService,
     DSDownloadRecordService,
-    DSMetaDataService,
     DSViewRecordService,
 )
 from app.features.metrics.services import DatasetCounterService
@@ -34,8 +34,8 @@ BADGE_MAX_AGE = 300
 
 
 dataset_service = DataSetService()
-dsmetadata_service = DSMetaDataService()
 doi_mapping_service = DOIMappingService()
+doi_resolution_service = DOIResolutionService()
 ds_view_record_service = DSViewRecordService()
 dataset_counter_service = DatasetCounterService()
 
@@ -111,14 +111,12 @@ def subdomain_index(doi):
         # Redirect to the same path with the new DOI
         return redirect(url_for("dataset.subdomain_index", doi=new_doi), code=302)
 
-    # Try to search the dataset by the provided DOI (which should already be the new one)
-    ds_meta_data = dsmetadata_service.filter_by_doi(doi)
+    # Version DOI, concept DOI or the DOI of a dataset without versions (#40)
+    resolved = doi_resolution_service.resolve(doi)
+    if resolved is None:
+        return _unknown_doi(doi)
 
-    if not ds_meta_data:
-        abort(404)
-
-    # Get dataset
-    dataset = ds_meta_data.data_set
+    dataset = resolved.dataset
 
     # Save the cookie to the user's browser
     user_cookie = ds_view_record_service.create_cookie(dataset=dataset)
@@ -129,11 +127,19 @@ def subdomain_index(doi):
             dataset=dataset,
             counts=counts,
             blocks=blocks_for(dataset.type),
+            # The version this DOI names, and whether it is the concept DOI.
+            dataset_version=resolved.version,
+            is_concept_doi=resolved.is_concept,
         )
     )
     resp.set_cookie("view_cookie", user_cookie, max_age=60 * 60 * 24 * 365 * 2)
 
     return resp
+
+
+def _unknown_doi(doi):
+    """404 page that says which DOI was not found (#40)."""
+    return render_template("404.html", message=f"No dataset has the DOI {doi}."), 404
 
 
 @dataset_bp.route("/doi/<path:doi>/badge.svg", methods=["GET"])
@@ -143,12 +149,14 @@ def doi_badge(doi):
     if new_doi:
         return redirect(url_for("dataset.doi_badge", doi=new_doi), code=302)
 
-    ds_meta_data = dsmetadata_service.filter_by_doi(doi)
-    if not ds_meta_data:
+    # Badges embedded with the DOI of an older version keep working (#40).
+    resolved = doi_resolution_service.resolve(doi)
+    if resolved is None:
         abort(404)
 
-    downloads = dataset_counter_service.counts(ds_meta_data.data_set.id)["downloads"]
-    svg = build_badge_svg(title=ds_meta_data.title, doi=doi, downloads=downloads)
+    dataset = resolved.dataset
+    downloads = dataset_counter_service.counts(dataset.id)["downloads"]
+    svg = build_badge_svg(title=dataset.ds_meta_data.title, doi=doi, downloads=downloads)
     resp = Response(svg, mimetype="image/svg+xml")
     # Short-lived caching (#58): embeds and image proxies reuse the badge for a
     # few minutes, and the ETag lets them revalidate with a 304 afterwards. The

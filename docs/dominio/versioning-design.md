@@ -290,6 +290,24 @@ Con `dataset_version.doi` no hace falta escribir cada DOI de versión en `DOIMap
     y `WorkflowDataset.latest_version()`.
   - Pendiente fuera de #38: la interfaz (#39) y que el DOI antiguo siga
     resolviendo en `/doi/<doi>/` (#40), porque `dataset_doi` pasa al nuevo.
+- **#40.** `DOIResolutionService` (`app/features/dataset/services.py`) aplica
+  el orden de 5.5, acordado en el ACTA-2026-06 (acuerdo 2026-06-05):
+  - `/doi/<doi>/` y `/doi/<doi>/badge.svg` consultan primero `DOIMapping` y
+    redirigen con `302`, como antes.
+  - Si el DOI no está mapeado, se busca en `dataset_version.doi`: el DOI de una
+    versión lleva a esa versión aunque después se haya publicado otra. No se
+    escribe cada DOI de versión en `DOIMapping`.
+  - Después, en `ds_meta_data.concept_doi`: el concept DOI lleva a la última
+    versión publicada. Un borrador abierto no tiene DOI, así que no cambia el
+    resultado.
+  - Por último, en `ds_meta_data.dataset_doi`, para los datasets sin filas en
+    `dataset_version`.
+  - Si nada coincide, la página responde `404` con el DOI que no se ha
+    encontrado; el badge responde `404`.
+  - La página recibe `dataset_version` (la versión que nombra el DOI) e
+    `is_concept_doi`. Todavía muestra el contenido de la versión actual:
+    abrir y descargar una versión anterior es #44, el aviso de versión antigua
+    es #43 y la explicación de los dos tipos de DOI es #45.
 
 ## 10. Referencias
 
