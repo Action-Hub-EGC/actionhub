@@ -71,7 +71,7 @@ docker compose -f docker/docker-compose.dev.yml exec web rosemary db:seed -y
 
 ## Staging
 
-Entorno desplegado desde `trunk` en Render: `<pendiente>`.
+Entorno desplegado desde `trunk` en Render: <https://actionhub-staging.onrender.com> (fakenodo: <https://actionhub-fakenodo-staging.onrender.com>).
 
 Cada push a `trunk` con el CI en verde se despliega y pasa un smoke test ([`CD_staging.yml`](.github/workflows/CD_staging.yml)). La guía de [despliegue a staging](docs/deployment/staging.md) explica cómo montarlo, qué variables hacen falta y cómo lanzar el smoke a mano.
 

@@ -2,7 +2,7 @@
 
 Staging es un entorno accesible que siempre ejecuta lo último de `trunk`. Cada push a `trunk` con el CI en verde se despliega solo y pasa un smoke test. Work item: [#74](https://github.com/Action-Hub-EGC/actionhub/issues/74).
 
-**URL:** `<pendiente>`
+**URL:** <https://actionhub-staging.onrender.com> · fakenodo: <https://actionhub-fakenodo-staging.onrender.com>
 
 | Pieza | Dónde | Qué es |
 | --- | --- | --- |
@@ -12,7 +12,7 @@ Staging es un entorno accesible que siempre ejecuta lo último de `trunk`. Cada 
 | CD | GitHub Actions | [`.github/workflows/CD_staging.yml`](../../.github/workflows/CD_staging.yml) |
 | Smoke test | Repositorio | [`scripts/smoke_test.sh`](../../scripts/smoke_test.sh) |
 
-Render no ofrece MariaDB, así que la base de datos va aparte en filess.io. Los nombres de los servicios son los recomendados. Si se cambian, cambian también las URL de los ejemplos.
+Render no ofrece MariaDB, así que la base de datos va aparte en filess.io. Los nombres de los servicios son los que se usan en staging. Si un servicio se recrea con otro nombre, cambia su URL y hay que actualizarla aquí, en el README y en GitHub.
 
 ## Cómo funciona el CD
 
@@ -61,16 +61,12 @@ En [dashboard.render.com](https://dashboard.render.com): **New → Web Service**
 | Dockerfile Path | `./docker/images/Dockerfile.fakenodo` |
 | Docker Build Context Directory | `.` |
 | Instance Type | Free |
-| Health Check Path | `/health` (en *Advanced*) |
+| Health Check Path | `/health` (en *Advanced*). fakenodo ya tiene esta ruta, así que se puede poner desde el principio. |
 | Auto-Deploy | **Off** (en *Advanced*, o luego en *Settings → Build & Deploy*) |
 
-Variables de entorno:
+Variables de entorno: ninguna. `PORT` no hace falta: Render inyecta `PORT=10000` y fakenodo escucha en él. Fuera de Render, sin `PORT`, escucha en el 8000.
 
-| Variable | Valor |
-| --- | --- |
-| `PORT` | `8000` |
-
-fakenodo escucha en `PORT` y guarda las depositions en `/data/fakenodo.sqlite3`. En Render el disco es efímero, así que las depositions se pierden en cada despliegue o reinicio, y también cuando el servicio se duerme. Para staging basta.
+fakenodo guarda las depositions en `/data/fakenodo.sqlite3`. En Render el disco es efímero, así que las depositions se pierden en cada despliegue o reinicio, y también cuando el servicio se duerme. Para staging basta.
 
 Al terminar, apunta su URL pública (`https://actionhub-fakenodo-staging.onrender.com`) y comprueba que `/health` devuelve `{"status":"ok"}`.
 
@@ -88,8 +84,10 @@ Al terminar, apunta su URL pública (`https://actionhub-fakenodo-staging.onrende
 | Dockerfile Path | `./docker/images/Dockerfile.render` |
 | Docker Build Context Directory | `.` |
 | Instance Type | Free |
-| Health Check Path | `/health` |
+| Health Check Path | `/health`, **solo cuando `/health` esté en `trunk`** (ver la nota de abajo) |
 | Auto-Deploy | **Off**: el CD despliega con el Deploy Hook |
+
+**Health Check Path y `/health`.** Render no da por bueno un despliegue hasta que el health check contesta 2xx. Si se configura `/health` mientras `trunk` todavía no tiene esa ruta, la aplicación devuelve 404 y todos los despliegues fallan. Deja el campo vacío hasta que el cambio de `/health` esté integrado en `trunk` y desplegado, y ponlo después en *Settings → Health Check Path*.
 
 Variables de entorno. Las de [`.env.docker.production.example`](../../.env.docker.production.example) más las de Render:
 
@@ -107,7 +105,7 @@ Variables de entorno. Las de [`.env.docker.production.example`](../../.env.docke
 | `MARIADB_PASSWORD` | la contraseña de filess.io | |
 | `WORKING_DIR` | `/workspace/` | |
 | `ZENODO_API_URL` | `https://actionhub-fakenodo-staging.onrender.com/api/deposit/depositions` | La aplicación publica en fakenodo. Los enlaces del navegador salen de esta misma URL. |
-| `PORT` | `10000` | El entrypoint hace bind de gunicorn a `PORT` |
+| `PORT` | `80` | El entrypoint hace bind de gunicorn a `PORT`. Vale `80` (lo que tiene staging) o `10000` (lo que inyecta Render si no se define); Render envía el tráfico a ese puerto. |
 | `DB_POOL_SIZE` | `2` | Ver límite de conexiones |
 | `DB_MAX_OVERFLOW` | `1` | Ver límite de conexiones |
 | `GUNICORN_WORKERS` | `1` | Opcional: 1 es el valor por defecto. No lo subas sin bajar el pool. |
@@ -118,7 +116,7 @@ No hacen falta en Render:
 - `ZENODO_ACCESS_TOKEN`: fakenodo no lo pide.
 - `RENDER_GIT_COMMIT`: la pone Render.
 
-Al crearlo, Render hace un primer despliegue de `trunk`. Cuando termine, `https://actionhub-staging.onrender.com/health` debe devolver `"db": "ok"` y el commit de `trunk`.
+Al crearlo, Render hace un primer despliegue de `trunk`. Cuando termine, la portada (<https://actionhub-staging.onrender.com>) debe responder. Con `/health` ya en `trunk`, <https://actionhub-staging.onrender.com/health> debe devolver `"db": "ok"` y el commit de `trunk`.
 
 ## 4. Deploy Hooks y configuración en GitHub
 
@@ -172,6 +170,7 @@ También sirve en local contra el entorno de desarrollo: `scripts/smoke_test.sh 
 | El CD acaba en verde con el aviso «Staging not configured» | Falta `RENDER_DEPLOY_HOOK_STAGING` o `STAGING_URL` en GitHub |
 | «No CI pipeline run found» | El `CI pipeline` no se lanzó para ese commit |
 | La espera a `/health` agota los 15 minutos | El despliegue falló en Render: mira sus *Logs*. Lo más común: `SECRET_KEY` sin definir, o datos de filess.io o `MARIADB_PORT` incorrectos. |
+| Render marca todos los despliegues como fallidos y el log muestra que la aplicación arrancó | El Health Check Path es `/health`, pero esa versión de `trunk` aún no tiene la ruta. Vacía el campo hasta integrarla. |
 | `/health` devuelve 503 | La aplicación no llega a la base de datos. Revisa filess.io, y que no haya otros clientes ocupando las 5 conexiones (`max_user_connections`). |
 | La primera petición tarda cerca de un minuto | El plan gratuito duerme el servicio tras 15 minutos sin tráfico. El smoke lo tiene en cuenta. |
 | Un dataset publicado enlaza a una deposition que ya no existe | fakenodo se ha reiniciado y perdió sus datos. Es normal en staging. |
