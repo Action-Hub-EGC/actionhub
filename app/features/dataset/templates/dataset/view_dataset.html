@@ -18,6 +18,8 @@
 
 {% block content %}
 
+{% set latest_version = dataset.latest_published_dataset_version() %}
+
 <div class="row mb-3">
 
     <div class="col-6">
@@ -201,6 +203,44 @@
             {% endif %}
 
         </div>
+
+        {% set versions = dataset.published_dataset_versions() %}
+        {% if versions %}
+        <div class="card mt-3" id="version-history">
+            <div class="card-body">
+                <h3>Version history</h3>
+                <div class="list-group list-group-flush">
+                    {% for version in versions %}
+                    <div class="list-group-item" id="version-{{ version.number }}">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <strong>Version {{ version.number }}</strong>
+                                {% if latest_version and version.id == latest_version.id %}
+                                <span class="badge bg-success" id="latest-version-badge">Latest version</span>
+                                {% endif %}
+                                <div class="small text-secondary">
+                                    {{ (version.published_at or version.created_at).strftime('%d/%m/%Y %H:%M') }}
+                                </div>
+                                {% if version.doi %}
+                                <a href="{{ url_for('dataset.subdomain_index', doi=version.doi) }}">{{ version.doi }}</a>
+                                {% endif %}
+                                {% if version.change_note %}
+                                <p class="mb-0 mt-1">{{ version.change_note }}</p>
+                                {% endif %}
+                            </div>
+                            {% if dataset.type == 'workflow' and version.workflow_version %}
+                            {% set grade = version.workflow_version.security_grade %}
+                            {% if grade %}
+                            <span class="badge bg-dark" title="Security grade of this version">Grade {{ grade }}</span>
+                            {% endif %}
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+        {% endif %}
 
         <div class="card">
 

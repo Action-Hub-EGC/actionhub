@@ -116,6 +116,14 @@ class BaseDataset(db.Model):
         published = [version for version in self.dataset_versions if version.doi]
         return published[-1] if published else None
 
+    def published_dataset_versions(self):
+        """Published versions, newest first, for the version history (#42)."""
+        return sorted(
+            (version for version in self.dataset_versions if version.doi),
+            key=lambda version: version.number,
+            reverse=True,
+        )
+
     def current_dataset_version(self):
         """Version shown to visitors: the latest published one, else the latest draft (#38).
 

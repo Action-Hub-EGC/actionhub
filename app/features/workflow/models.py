@@ -90,5 +90,19 @@ class WorkflowVersion(db.Model):
         """Extracted metadata (#17) as a dict, or ``None`` if not extracted yet."""
         return json.loads(self.metadata_json) if self.metadata_json else None
 
+    @property
+    def security_grade(self):
+        """L4 grade of this version's YAML, computed from the file itself (#42).
+
+        ``WorkflowDataset.grade`` stores only the current version's grade; the
+        history must not label an older version with the newest grade.
+        """
+        from app.features.workflow.security import L4SecurityEvaluator
+
+        try:
+            return L4SecurityEvaluator().evaluate_text(self.workflow_yaml).grade
+        except Exception:
+            return None
+
     def __repr__(self):
         return f"WorkflowVersion<{self.id}>"
