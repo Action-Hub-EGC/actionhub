@@ -300,10 +300,18 @@ class DataSetService(BaseService):
 
         return tmp_dir, zip_name
 
-    def get_public_doi(self, dataset: BaseDataset) -> str:
+    def build_doi_url(self, doi: str) -> str:
         scheme = current_app.config["PREFERRED_URL_SCHEME"]
         domain = current_app.config["DOMAIN"]
-        return f"{scheme}://{domain}/doi/{dataset.ds_meta_data.dataset_doi}"
+        return f"{scheme}://{domain}/doi/{doi}"
+
+    def get_public_doi(self, dataset: BaseDataset) -> str:
+        return self.build_doi_url(dataset.ds_meta_data.dataset_doi)
+
+    def get_concept_doi_url(self, dataset: BaseDataset) -> Optional[str]:
+        if not dataset.ds_meta_data.concept_doi:
+            return None
+        return self.build_doi_url(dataset.ds_meta_data.concept_doi)
 
     def get_uvlhub_doi(self, dataset: BaseDataset) -> str:
         """Backward-compatible alias for ``get_public_doi``."""

@@ -149,26 +149,54 @@
             </div>
 
             {% if dataset.ds_meta_data.dataset_doi %}
+            {% set shown_version = dataset_version if dataset_version is defined and dataset_version else dataset.latest_published_dataset_version() %}
+            {% set version_doi = shown_version.doi if (shown_version and shown_version.doi) else dataset.ds_meta_data.dataset_doi %}
+            {% set version_doi_url = dataset.get_doi_url(version_doi) %}
+            {% set concept_doi = dataset.ds_meta_data.concept_doi %}
+            {% set concept_doi_url = dataset.get_concept_doi_url() %}
             <div class="card-body" style="padding-top: 0px">
 
-                <div id="dataset_doi_uvlhub" style="display: none">
-                    {{ dataset.get_uvlhub_doi() }}
+                <div id="version-doi-section" class="mb-2">
+                    <div id="dataset_doi_uvlhub" style="display: none">{{ version_doi_url }}</div>
+                    <button type="button" class="btn doi_button btn-sm" onclick="copyText('dataset_doi_uvlhub')">
+                        <span class="button_doi_id">
+                            <i data-feather="clipboard" class="center-button-icon" style="cursor: pointer"></i>
+                            <b>Version DOI{% if shown_version %} (v{{ shown_version.number }}){% endif %}</b>
+                        </span>
+                        <span class="doi_text">{{ version_doi_url }}</span>
+                    </button>
                 </div>
 
-                <button type="button" class="btn doi_button btn-sm" onclick="copyText('dataset_doi_uvlhub')">
-                    <span class="button_doi_id">
-                        <i data-feather="clipboard" class="center-button-icon" style="cursor: pointer"></i>
-                        <b>DOI</b>
-                    </span>
-                    <span class="doi_text">
-                        {{ dataset.get_uvlhub_doi() }}
-                    </span>
-                </button>
-                
-                <div id="dataset_doi_uvlhub" style="display: none">
-                    {{ dataset.get_uvlhub_doi() }}
+                {% if concept_doi and concept_doi_url %}
+                <div id="concept-doi-section" class="mb-2">
+                    <div id="dataset_concept_doi" style="display: none">{{ concept_doi_url }}</div>
+                    <button type="button" class="btn doi_button btn-sm" onclick="copyText('dataset_concept_doi')">
+                        <span class="button_doi_id">
+                            <i data-feather="clipboard" class="center-button-icon" style="cursor: pointer"></i>
+                            <b>Concept DOI</b>
+                        </span>
+                        <span class="doi_text">{{ concept_doi_url }}</span>
+                    </button>
+                    <div class="small mt-1">
+                        <a href="{{ url_for('dataset.subdomain_index', doi=concept_doi) }}" id="concept-doi-link">
+                            Open latest version via Concept DOI
+                        </a>
+                    </div>
                 </div>
-                
+                {% endif %}
+
+                {% if is_concept_doi is defined and is_concept_doi %}
+                <div class="alert alert-info py-2 px-3 mb-2 small" id="concept-doi-resolved-note" role="alert">
+                    Opened via Concept DOI — showing the latest published version{% if shown_version %} (version {{ shown_version.number }}){% endif %}.
+                </div>
+                {% endif %}
+
+                <div id="doi-citation-help" class="small text-secondary mt-2">
+                    <strong>Which DOI should you cite?</strong>
+                    Each version has its own <strong>Version DOI</strong> that always resolves to that exact version.
+                    The <strong>Concept DOI</strong> represents all versions and always resolves to the latest published version.
+                </div>
+
             </div>
             {% endif %}
 

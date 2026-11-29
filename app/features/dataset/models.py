@@ -164,10 +164,20 @@ class BaseDataset(db.Model):
 
         return SizeService().get_human_readable_size(self.get_file_total_size())
 
+    def get_doi_url(self, doi: str) -> str:
+        from app.features.dataset.services import DataSetService
+
+        return DataSetService().build_doi_url(doi)
+
     def get_public_doi(self):
         from app.features.dataset.services import DataSetService
 
         return DataSetService().get_public_doi(self)
+
+    def get_concept_doi_url(self):
+        from app.features.dataset.services import DataSetService
+
+        return DataSetService().get_concept_doi_url(self)
 
     def get_uvlhub_doi(self):
         """Backward-compatible alias for ``get_public_doi``."""

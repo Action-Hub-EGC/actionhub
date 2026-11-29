@@ -58,6 +58,24 @@
                     <dt class="col-sm-4">DOI</dt>
                     <dd class="col-sm-8">{{ workflow.ds_meta_data.dataset_doi or 'Sin publicar' }}</dd>
 
+                    <dt class="col-sm-4">DOI de versión</dt>
+                    <dd class="col-sm-8">
+                        {% if workflow.ds_meta_data.dataset_doi %}
+                        <a href="{{ url_for('dataset.subdomain_index', doi=workflow.ds_meta_data.dataset_doi) }}">{{ workflow.ds_meta_data.dataset_doi }}</a>
+                        {% else %}
+                        Sin publicar
+                        {% endif %}
+                    </dd>
+
+                    {% if workflow.ds_meta_data.concept_doi %}
+                    <dt class="col-sm-4">Concept DOI</dt>
+                    <dd class="col-sm-8" id="workflow-concept-doi">
+                        <a href="{{ url_for('dataset.subdomain_index', doi=workflow.ds_meta_data.concept_doi) }}">{{ workflow.ds_meta_data.concept_doi }}</a>
+                        <br>
+                        <small class="text-secondary">Resuelve siempre a la última versión publicada; cada versión conserva su propio DOI.</small>
+                    </dd>
+                    {% endif %}
+
                     <dt class="col-sm-4">Puntuación de seguridad</dt>
                     <dd class="col-sm-8">{{ workflow.security_score if workflow.security_score is not none else '—' }}</dd>
 
