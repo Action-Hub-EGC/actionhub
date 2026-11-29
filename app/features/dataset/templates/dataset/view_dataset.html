@@ -231,7 +231,8 @@
                             {% if dataset.type == 'workflow' and version.workflow_version %}
                             {% set grade = version.workflow_version.security_grade %}
                             {% if grade %}
-                            <span class="badge bg-dark" title="Security grade of this version">Grade {{ grade }}</span>
+                            <span class="badge bg-dark" id="grade-version-{{ version.number }}" data-grade="{{ grade }}"
+                                title="Security grade of this version">Grade {{ grade }}</span>
                             {% endif %}
                             {% endif %}
                         </div>

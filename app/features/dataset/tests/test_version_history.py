@@ -13,7 +13,18 @@ from app.features.workflow.security import L4SecurityEvaluator
 
 pytestmark = pytest.mark.integration
 
-WORKFLOW = """name: demo
+INSECURE_WORKFLOW = """name: demo
+on: push
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+      - uses: actions/cache@v4
+"""
+
+HARDENED_WORKFLOW = """name: demo
 on: push
 permissions: read-all
 jobs:
@@ -84,6 +95,7 @@ def test_version_history_shows_latest_badge_and_all_published_versions(test_clie
     assert "Version 2" in history.get_text()
     assert "Version 1" in history.get_text()
     assert "Second release" in history.get_text()
+    assert [link["href"] for link in history.find_all("a")] == ["/doi/10.1234/v2/", "/doi/10.1234/v1/"]
     assert history.find(id="latest-version-badge") is not None
     assert len(history.find_all(id="latest-version-badge")) == 1
 
@@ -105,10 +117,11 @@ def test_workflow_history_shows_the_grade_of_each_version(test_app, test_client,
             ds_meta_data_id=meta.id,
             manifest_json="{}",
             validation_status="published",
+            grade="A",
         )
         db.session.add(workflow)
         db.session.flush()
-        for number in (1, 2):
+        for number, workflow_yaml in ((1, INSECURE_WORKFLOW), (2, HARDENED_WORKFLOW)):
             version = DatasetVersion(
                 dataset_id=workflow.id,
                 number=number,
@@ -122,14 +135,18 @@ def test_workflow_history_shows_the_grade_of_each_version(test_app, test_client,
                     workflow_dataset_id=workflow.id,
                     dataset_version_id=version.id,
                     manifest_json="{}",
-                    workflow_yaml=WORKFLOW,
+                    workflow_yaml=workflow_yaml,
                 )
             )
         db.session.commit()
-        expected_grade = L4SecurityEvaluator().evaluate_text(WORKFLOW).grade
+        evaluator = L4SecurityEvaluator()
+        assert evaluator.evaluate_text(INSECURE_WORKFLOW).grade == "F"
+        assert evaluator.evaluate_text(HARDENED_WORKFLOW).grade == "A"
 
     soup = _page(test_client, "10.1234/wf-v1")
     history = soup.find(id="version-history")
-    grades = [badge.get_text(strip=True) for badge in history.find_all("span", class_="badge bg-dark")]
 
-    assert grades == [f"Grade {expected_grade}", f"Grade {expected_grade}"]
+    assert history.find(id="grade-version-2").get_text(strip=True) == "Grade A"
+    assert history.find(id="grade-version-1").get_text(strip=True) == "Grade F"
+    # v1 keeps its own grade; the dataset's stored A is not reused for it.
+    assert history.find(id="grade-version-1")["data-grade"] == "F"

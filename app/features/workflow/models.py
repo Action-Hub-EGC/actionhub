@@ -97,11 +97,13 @@ class WorkflowVersion(db.Model):
         ``WorkflowDataset.grade`` stores only the current version's grade; the
         history must not label an older version with the newest grade.
         """
-        from app.features.workflow.security import L4SecurityEvaluator
+        from ruamel.yaml.error import YAMLError
+
+        from app.features.workflow.security import L4SecurityEvaluator, SecurityEvaluationError
 
         try:
             return L4SecurityEvaluator().evaluate_text(self.workflow_yaml).grade
-        except Exception:
+        except (SecurityEvaluationError, YAMLError, TypeError):
             return None
 
     def __repr__(self):
