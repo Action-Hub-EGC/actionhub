@@ -57,6 +57,7 @@ else
     flask db upgrade
 fi
 
-# Start the application using Gunicorn, binding it to port 80
+# Start the application using Gunicorn on the port Render assigns through PORT,
+# or on 80 when the variable is not set (a plain "docker run").
 # Set the logging level to info and the timeout to 3600 seconds
-exec gunicorn --bind 0.0.0.0:80 app:app --log-level info --timeout 3600
+exec gunicorn --bind "0.0.0.0:${PORT:-80}" app:app --log-level info --timeout 3600

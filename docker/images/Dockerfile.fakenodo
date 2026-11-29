@@ -5,7 +5,12 @@ WORKDIR /app
 COPY fakenodo/ ./fakenodo/
 RUN pip install --no-cache-dir flask==3.1.0
 
+# /data is the volume docker-compose.dev.yml mounts. Created in the image so the
+# store also works without one, as on Render, where the filesystem is ephemeral
+# and the depositions last until the next deploy or restart.
+RUN mkdir -p /data
 ENV FAKENODO_STORE_PATH=/data/fakenodo.sqlite3
+# fakenodo.app listens on PORT (8000 by default); Render sets it.
 EXPOSE 8000
 
 CMD ["python", "-m", "fakenodo.app"]
