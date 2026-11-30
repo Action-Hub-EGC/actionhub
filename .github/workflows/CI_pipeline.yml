@@ -1,4 +1,4 @@
-name: CI pipeline
+﻿name: CI pipeline
 
 on:
   push:
@@ -23,7 +23,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v5
 
-      # 3.13 — splent_framework requires it
+      # 3.13 â€” splent_framework requires it
       - name: Set up Python
         uses: actions/setup-python@v6
         with:
@@ -198,6 +198,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v5
 
-      # Same build as CD_dockerhub.yml, without the push
+      # Same build as CD_registry.yml, without the push
       - name: Build Docker image
         run: docker build -t uvlhub:ci -f docker/images/Dockerfile.prod .
+

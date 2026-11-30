@@ -1,7 +1,7 @@
 # Publicación de la imagen de producción
 
 La imagen de producción se publica en **GitHub Container Registry (GHCR)** desde
-`.github/workflows/CD_dockerhub.yml` al publicar una release.
+`.github/workflows/CD_registry.yml` al publicar una release.
 
 - Imagen: `ghcr.io/action-hub-egc/actionhub:<tag>` y `:latest`.
 - Autenticación: `GITHUB_TOKEN`; no hacen falta secretos de Docker Hub.
