@@ -71,7 +71,7 @@ La versión de black del job de lint en `CI_pipeline.yml` se actualiza también.
 | Trivy (HIGH): libzstd1 de Debian sin el parche `deb13u1` | `docker/images/Dockerfile.prod` | La etapa final ejecuta `apt-get upgrade` para incluir los parches de seguridad que la imagen base aún no trae. |
 | Trivy (HIGH): urllib3 2.7.0 y msgpack 1.1.2 incluidos en el pip de la imagen base | `docker/images/Dockerfile.prod` | Se actualiza el pip de `/usr/local`. La aplicación usa el del venv, pero el otro también estaba en la imagen. |
 
-Pendiente: `Dockerfile.render` y `Dockerfile.webhook` usan la misma base y necesitan los mismos dos cambios. El CI solo escanea la imagen de `Dockerfile.prod`, que es la que se publica en Docker Hub.
+Pendiente: `Dockerfile.render` y `Dockerfile.webhook` usan la misma base y necesitan los mismos dos cambios. El CI solo escanea la imagen de `Dockerfile.prod`, que es la que se publica en GitHub Container Registry (GHCR).
 
 ## Excepciones justificadas
 

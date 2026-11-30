@@ -91,6 +91,7 @@ jobs:
         run: >-
           pytest --ignore-glob='*selenium*'
           --cov=app --cov=fakenodo --cov-report=term-missing --cov-report=xml
+          --cov-fail-under=90
 
       - name: Upload coverage report
         if: always()

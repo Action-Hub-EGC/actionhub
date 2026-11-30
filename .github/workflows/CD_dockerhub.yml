@@ -1,40 +1,71 @@
 # ----------------------------------------------------------------------------
-# Publish image in Docker Hub Workflow
-# This workflow builds and pushes a Docker image to Docker Hub whenever
-# a new release is published on GitHub.
+# Publish the production image in GitHub Container Registry
+#
+# Docker Hub failed on every release because the repository has no
+# DOCKER_USER/DOCKER_PASSWORD secrets. GHCR uses the workflow GITHUB_TOKEN, so
+# the release can publish an image without external credentials.
+#
+# A release is only published when the same commit already has a green
+# "CI pipeline" and "Security" run. This closes the old gap where a release
+# could publish an image that had not passed CI or the security scan.
 # ----------------------------------------------------------------------------
 
-name: Publish image in Docker Hub
+name: Publish image
 
 on:
   release:
-    # Trigger only when a release is published
     types: [published]
 
+permissions:
+  contents: read
+  packages: write
+  actions: read
+
 jobs:
-  push_to_registry:
+  publish:
+    name: Build and push GHCR image
     runs-on: ubuntu-24.04
 
     steps:
-      
-      # Step 1: Check out the repository code
-      - uses: actions/checkout@v5
+      - name: Checkout
+        uses: actions/checkout@v5
 
-      # Step 2: Log in to Docker Hub using secrets
-      - name: Log in to Docker Hub
+      - name: Require green CI and Security for this commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          for workflow in "CI pipeline" "Security"; do
+            conclusion=$(gh run list \
+              --workflow "$workflow" \
+              --commit "$GITHUB_SHA" \
+              --limit 1 \
+              --json conclusion \
+              --jq '.[0].conclusion // empty')
+            if [ "$conclusion" != "success" ]; then
+              echo "::error::$workflow is not green for $GITHUB_SHA (got '${conclusion:-no run}')."
+              exit 1
+            fi
+            echo "$workflow: success"
+          done
+
+      - name: Log in to GitHub Container Registry
         uses: docker/login-action@v3.6.0
         with:
-          username: ${{ secrets.DOCKER_USER }}
-          password: ${{ secrets.DOCKER_PASSWORD }}
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
 
-      # Step 3: Build and push the Docker image
-      - name: Build and push Docker image
+      - name: Build and push image
+        env:
+          TAG: ${{ github.event.release.tag_name }}
         run: |
-          TAG=${{ github.event.release.tag_name }}
-          IMAGE=${{ secrets.DOCKER_USER }}/uvlhub
+          IMAGE="ghcr.io/$(printf '%s' "$GITHUB_REPOSITORY" | tr '[:upper:]' '[:lower:]')"
+          docker build \
+            --build-arg VERSION_TAG="$TAG" \
+            -t "$IMAGE:$TAG" \
+            -f docker/images/Dockerfile.prod .
+          docker push "$IMAGE:$TAG"
 
-          docker build --build-arg VERSION_TAG=$TAG -t $IMAGE:$TAG -f docker/images/Dockerfile.prod .
-          docker push $IMAGE:$TAG
-
-          docker tag $IMAGE:$TAG $IMAGE:latest
-          docker push $IMAGE:latest
+          docker tag "$IMAGE:$TAG" "$IMAGE:latest"
+          docker push "$IMAGE:latest"

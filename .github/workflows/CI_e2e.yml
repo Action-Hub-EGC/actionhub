@@ -1,0 +1,62 @@
+# ----------------------------------------------------------------------------
+# Browser end-to-end tests (Selenium)
+#
+# The e2e tests need the full development stack: Flask, MariaDB, nginx and the
+# Selenium Grid. They are too heavy for every push, so they run weekly and on
+# demand. The push CI still runs the four fast levels on every commit.
+# ----------------------------------------------------------------------------
+
+name: E2E (Selenium)
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '0 3 * * 1'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: e2e-selenium
+  cancel-in-progress: true
+
+jobs:
+  e2e:
+    name: Selenium suite
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Prepare the development environment
+        run: cp .env.docker.example .env
+
+      - name: Start the stack
+        run: docker compose -f docker/docker-compose.dev.yml up -d --build
+
+      - name: Wait for the application
+        run: |
+          for i in $(seq 1 60); do
+            if curl -fsS --max-time 5 http://localhost/ > /dev/null; then
+              echo "Application is up."
+              exit 0
+            fi
+            echo "Waiting for the application ($i/60)..."
+            sleep 10
+          done
+          echo "::error::The application did not answer in 10 minutes."
+          docker compose -f docker/docker-compose.dev.yml logs --tail=200
+          exit 1
+
+      - name: Run the Selenium tests
+        run: docker compose -f docker/docker-compose.dev.yml exec -T web pytest app/features -m e2e
+
+      - name: Show logs on failure
+        if: failure()
+        run: docker compose -f docker/docker-compose.dev.yml logs --tail=200
+
+      - name: Stop the stack
+        if: always()
+        run: docker compose -f docker/docker-compose.dev.yml down -v

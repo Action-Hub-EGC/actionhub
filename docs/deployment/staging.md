@@ -26,7 +26,7 @@ Si falta `RENDER_DEPLOY_HOOK_STAGING` o `STAGING_URL`, el job termina con un avi
 
 El workflow escucha `push` y no `workflow_run` porque GitHub solo dispara `workflow_run` con ficheros de la rama por defecto del repositorio, que es `main`. Un push, en cambio, ejecuta el fichero del propio commit, así que el CD funciona en cuanto llega a `trunk`.
 
-`CD_webhook.yml` es el despliegue por webhook heredado de UVLHub y no interviene en staging.
+`CD_staging.yml` es el único CD que despliega en Render. El antiguo `CD_webhook.yml` se eliminó porque escuchaba un workflow llamado «Pytest» que ya no existe y dependía de secretos que nunca se configuraron.
 
 ### `/health`
 

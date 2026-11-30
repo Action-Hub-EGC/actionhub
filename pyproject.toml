@@ -23,7 +23,7 @@ features_dev = [
     "webhook",
 ]
 # webhook is deliberately in BOTH env lists: production needs /webhook/deploy
-# for the CD pipeline (CD_webhook.yml posts there after a green Pytest run),
+# for the CD pipeline (CD_staging.yml uses /health after a green CI run),
 # and development/testing need it for its own test suite. The endpoint refuses
 # outright when WEBHOOK_TOKEN is not configured, so enabling it in production
 # does not open an unauthenticated surface.
@@ -79,3 +79,17 @@ markers = [
     "e2e: browser-driven end-to-end tests (requires the selenium grid)",
     "load: locust load tests (run via `rosemary locust`)",
 ]
+
+[tool.coverage.run]
+# Only product code counts. Test modules used to inflate the old percentage
+# because they were included in the report.
+source = ["app", "fakenodo"]
+omit = [
+    "*/tests/*",
+    "*/test_*.py",
+]
+
+[tool.coverage.report]
+# The CI runs with 90 % today. Keep a hard floor so a drop fails the build.
+fail_under = 90
+show_missing = true
