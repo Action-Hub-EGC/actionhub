@@ -6,7 +6,7 @@ Proyecto de la asignatura **Evolución y Gestión de la Configuración (EGC) 202
 
 ## Estado
 
-En desarrollo. **M2 · Producto** cerrado el 23 de noviembre de 2026; siguiente hito: **M3 · Calidad**.
+En desarrollo. **M3 · Calidad** integrado en `main` el 30 de noviembre de 2026; pendiente el cierre de la revisión diferida (#91) y la release de M3.
 
 ## Enlaces
 
