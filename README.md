@@ -6,16 +6,25 @@ Proyecto de la asignatura **Evolución y Gestión de la Configuración (EGC) 202
 
 ## Estado
 
-En desarrollo. **M3 · Calidad** integrado en `main` el 30 de noviembre de 2026; pendiente el cierre de la revisión diferida (#91) y la release de M3.
+**M3 · Calidad** cerrado y publicado en la release [`v0.3.0-m3`](https://github.com/Action-Hub-EGC/actionhub/releases/tag/v0.3.0-m3) el 1 de diciembre de 2026. Siguiente hito: **M4 · Cierre**.
+
+- 715 tests y 93,40 % de cobertura.
+- 0 issues abiertas de M3.
+- Staging en Render: <https://actionhub-staging.onrender.com>.
+- Imagen de producción: `ghcr.io/action-hub-egc/actionhub:latest`.
 
 ## Enlaces
 
 - [Tablero del proyecto](https://github.com/orgs/Action-Hub-EGC/projects/1)
+- [Release M3](https://github.com/Action-Hub-EGC/actionhub/releases/tag/v0.3.0-m3)
 - [Acta fundacional](docs/acta-fundacional/) · [versión pública sin firmas](docs/acta-fundacional/acta-fundacional-publica.pdf)
 - [Diario del equipo](docs/diario/)
 - [Decisiones de arquitectura](docs/adr/)
 - [fakenodo: Zenodo simulado para desarrollo](fakenodo/README.md)
 - [Despliegue a staging](docs/deployment/staging.md)
+- [Publicación de la imagen](docs/deployment/registry.md)
+- [Guion de demo y defensa](docs/defensa/guion-demo.md)
+- [Checklist M4/M5](docs/defensa/checklist-m4-m5.md)
 - [Issues del proyecto](https://github.com/Action-Hub-EGC/actionhub/issues)
 - [Documentación de UVLHub](https://docs.uvlhub.io/)
 
