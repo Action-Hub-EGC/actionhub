@@ -28,6 +28,7 @@ from app.features.dataset.forms import (
     ReplaceVersionFileForm,
     VersionFileForm,
 )
+from app.features.dataset.models import BaseDataset
 from app.features.dataset.services import (
     DataSetService,
     DOIMappingService,
@@ -99,7 +100,9 @@ def delete():
 
 def _owned_dataset(dataset_id: int):
     """Dataset of the current user, or 403 for everyone else (#39)."""
-    dataset = dataset_service.get_or_404(dataset_id)
+    dataset = db.session.get(BaseDataset, dataset_id)
+    if dataset is None:
+        abort(404)
     if dataset.user_id != current_user.id:
         abort(403)
     return dataset
