@@ -4,6 +4,7 @@ import uuid
 from flask import (
     Response,
     abort,
+    flash,
     jsonify,
     make_response,
     redirect,
@@ -14,10 +15,19 @@ from flask import (
 )
 from flask_login import current_user, login_required
 
+from app import db
 from app.features.dataset import dataset_bp
 from app.features.dataset.badge import build_badge_svg
 from app.features.dataset.blocks import blocks_for
-from app.features.dataset.forms import DataSetForm
+from app.features.dataset.forms import (
+    DataSetForm,
+    DiscardNewVersionForm,
+    NewVersionForm,
+    PublishNewVersionForm,
+    RemoveVersionFileForm,
+    ReplaceVersionFileForm,
+    VersionFileForm,
+)
 from app.features.dataset.services import (
     DataSetService,
     DOIMappingService,
@@ -25,6 +35,7 @@ from app.features.dataset.services import (
     DSDownloadRecordService,
     DSViewRecordService,
 )
+from app.features.dataset.versioning import NewVersionService, VersionError, VersionPublicationError
 from app.features.metrics.services import DatasetCounterService
 
 logger = logging.getLogger(__name__)
@@ -86,6 +97,209 @@ def delete():
     return jsonify(payload), result["code"]
 
 
+def _owned_dataset(dataset_id: int):
+    """Dataset of the current user, or 403 for everyone else (#39)."""
+    dataset = dataset_service.get_or_404(dataset_id)
+    if dataset.user_id != current_user.id:
+        abort(403)
+    return dataset
+
+
+def _published_dataset(dataset_id: int):
+    dataset = _owned_dataset(dataset_id)
+    if dataset.latest_published_dataset_version() is None:
+        abort(404)
+    return dataset
+
+
+def _flash_version_error(exc):
+    flash(str(exc), "danger")
+    for issue in getattr(exc, "issues", []):
+        flash(str(issue), "warning")
+
+
+def _open_draft(dataset):
+    service = NewVersionService()
+    draft = service.draft_for(dataset)
+    if draft is None:
+        flash("There is no open draft for this dataset.", "warning")
+        return None, service
+    return draft, service
+
+
+@dataset_bp.route("/dataset/<int:dataset_id>/new-version", methods=["GET"])
+@login_required
+def new_version(dataset_id):
+    """Owner-only editor for the next major version (#39)."""
+    dataset = _published_dataset(dataset_id)
+    service = NewVersionService()
+    draft = service.draft_for(dataset)
+    form = NewVersionForm()
+    if draft is not None:
+        form.change_note.data = draft.change_note or ""
+    return render_template(
+        "dataset/new_version.html",
+        dataset=dataset,
+        latest=dataset.latest_published_dataset_version(),
+        draft=draft,
+        form=form,
+        add_form=VersionFileForm(),
+        replace_form=ReplaceVersionFileForm(),
+        remove_form=RemoveVersionFileForm(),
+        publish_form=PublishNewVersionForm(),
+        discard_form=DiscardNewVersionForm(),
+    )
+
+
+@dataset_bp.route("/dataset/<int:dataset_id>/new-version/start", methods=["POST"])
+@login_required
+def start_new_version(dataset_id):
+    dataset = _published_dataset(dataset_id)
+    service = NewVersionService()
+    if service.draft_for(dataset) is not None:
+        return redirect(url_for("dataset.new_version", dataset_id=dataset.id))
+
+    form = NewVersionForm()
+    if not form.validate_on_submit():
+        flash("The change note could not be saved.", "danger")
+        return redirect(url_for("dataset.new_version", dataset_id=dataset.id))
+
+    try:
+        service.start(dataset, change_note=form.change_note.data or None)
+    except VersionError as exc:
+        _flash_version_error(exc)
+    else:
+        flash(f"Draft version {dataset.latest_dataset_version().number} opened.", "success")
+    return redirect(url_for("dataset.new_version", dataset_id=dataset.id))
+
+
+@dataset_bp.route("/dataset/<int:dataset_id>/new-version/note", methods=["POST"])
+@login_required
+def save_new_version_note(dataset_id):
+    dataset = _published_dataset(dataset_id)
+    draft, _ = _open_draft(dataset)
+    if draft is None:
+        return redirect(url_for("dataset.new_version", dataset_id=dataset.id))
+
+    form = NewVersionForm()
+    if not form.validate_on_submit():
+        flash("The change note could not be saved.", "danger")
+    else:
+        draft.change_note = form.change_note.data or None
+        db.session.commit()
+        flash("Change note saved.", "success")
+    return redirect(url_for("dataset.new_version", dataset_id=dataset.id))
+
+
+@dataset_bp.route("/dataset/<int:dataset_id>/new-version/files/add", methods=["POST"])
+@login_required
+def add_new_version_file(dataset_id):
+    dataset = _published_dataset(dataset_id)
+    draft, service = _open_draft(dataset)
+    if draft is None:
+        return redirect(url_for("dataset.new_version", dataset_id=dataset.id))
+
+    form = VersionFileForm()
+    if not form.validate_on_submit() or not form.file.data or not form.file.data.filename:
+        flash("Choose a file to add.", "danger")
+        return redirect(url_for("dataset.new_version", dataset_id=dataset.id))
+
+    name = (form.name.data or "").strip() or form.file.data.filename
+    try:
+        service.add_file(draft, name, form.file.data.read(), title=form.title.data or None)
+    except VersionError as exc:
+        _flash_version_error(exc)
+    else:
+        flash(f"{name} added to the draft.", "success")
+    return redirect(url_for("dataset.new_version", dataset_id=dataset.id))
+
+
+@dataset_bp.route("/dataset/<int:dataset_id>/new-version/files/replace", methods=["POST"])
+@login_required
+def replace_new_version_file(dataset_id):
+    dataset = _published_dataset(dataset_id)
+    draft, service = _open_draft(dataset)
+    if draft is None:
+        return redirect(url_for("dataset.new_version", dataset_id=dataset.id))
+
+    form = ReplaceVersionFileForm()
+    if not form.validate_on_submit() or not form.file.data or not form.file.data.filename:
+        flash("Choose a replacement file.", "danger")
+        return redirect(url_for("dataset.new_version", dataset_id=dataset.id))
+
+    try:
+        service.replace_file(draft, form.name.data, form.file.data.read())
+    except VersionError as exc:
+        _flash_version_error(exc)
+    else:
+        flash(f"{form.name.data} replaced in the draft.", "success")
+    return redirect(url_for("dataset.new_version", dataset_id=dataset.id))
+
+
+@dataset_bp.route("/dataset/<int:dataset_id>/new-version/files/remove", methods=["POST"])
+@login_required
+def remove_new_version_file(dataset_id):
+    dataset = _published_dataset(dataset_id)
+    draft, service = _open_draft(dataset)
+    if draft is None:
+        return redirect(url_for("dataset.new_version", dataset_id=dataset.id))
+
+    form = RemoveVersionFileForm()
+    if not form.validate_on_submit():
+        flash("The file could not be removed.", "danger")
+        return redirect(url_for("dataset.new_version", dataset_id=dataset.id))
+
+    try:
+        service.remove_file(draft, form.name.data)
+    except VersionError as exc:
+        _flash_version_error(exc)
+    else:
+        flash(f"{form.name.data} removed from the draft.", "success")
+    return redirect(url_for("dataset.new_version", dataset_id=dataset.id))
+
+
+@dataset_bp.route("/dataset/<int:dataset_id>/new-version/publish", methods=["POST"])
+@login_required
+def publish_new_version(dataset_id):
+    dataset = _published_dataset(dataset_id)
+    draft, service = _open_draft(dataset)
+    if draft is None:
+        return redirect(url_for("dataset.new_version", dataset_id=dataset.id))
+
+    form = PublishNewVersionForm()
+    if not form.validate_on_submit():
+        flash("The version could not be published.", "danger")
+        return redirect(url_for("dataset.new_version", dataset_id=dataset.id))
+
+    try:
+        doi = service.publish(draft)
+    except (VersionError, VersionPublicationError) as exc:
+        _flash_version_error(exc)
+        return redirect(url_for("dataset.new_version", dataset_id=dataset.id))
+
+    flash(f"Version {draft.number} published with DOI {doi}.", "success")
+    return redirect(url_for("dataset.subdomain_index", doi=doi))
+
+
+@dataset_bp.route("/dataset/<int:dataset_id>/new-version/discard", methods=["POST"])
+@login_required
+def discard_new_version(dataset_id):
+    dataset = _published_dataset(dataset_id)
+    draft, service = _open_draft(dataset)
+    if draft is None:
+        return redirect(url_for("dataset.new_version", dataset_id=dataset.id))
+
+    form = DiscardNewVersionForm()
+    if not form.validate_on_submit():
+        flash("The draft could not be discarded.", "danger")
+        return redirect(url_for("dataset.new_version", dataset_id=dataset.id))
+
+    number = draft.number
+    service.discard(draft)
+    flash(f"Draft version {number} discarded.", "success")
+    return redirect(url_for("dataset.subdomain_index", doi=dataset.ds_meta_data.dataset_doi))
+
+
 @dataset_bp.route("/dataset/download/<int:dataset_id>", methods=["GET"])
 @dataset_bp.route("/dataset/download/<int:dataset_id>/v/<int:version_number>", methods=["GET"])
 def download_dataset(dataset_id, version_number=None):
@@ -144,6 +358,8 @@ def subdomain_index(doi):
             # The version this DOI names, and whether it is the concept DOI.
             dataset_version=resolved.version,
             is_concept_doi=resolved.is_concept,
+            # Owner-only action: continue an open draft or start a new version.
+            open_draft=NewVersionService().draft_for(dataset),
         )
     )
     resp.set_cookie("view_cookie", user_cookie, max_age=60 * 60 * 24 * 365 * 2)

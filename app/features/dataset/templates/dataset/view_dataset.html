@@ -18,6 +18,13 @@
 
 {% block content %}
 
+{% with messages = get_flashed_messages(with_categories=true) %}
+{% for category, message in messages %}
+<div class="alert alert-{{ category }}" role="alert">{{ message }}</div>
+{% endfor %}
+{% endwith %}
+
+{% set open_draft = open_draft if open_draft is defined else none %}
 {% set latest_version = dataset.latest_published_dataset_version() %}
 {% set viewing_version = dataset_version if dataset_version is defined and dataset_version else latest_version %}
 {% set is_older_version = viewing_version and latest_version and viewing_version.id != latest_version.id %}
@@ -38,6 +45,16 @@
             Explore more datasets
         </a>
     </div>
+
+    {% if current_user.is_authenticated and current_user.id == dataset.user_id and latest_version %}
+    <div class="col-6 text-end">
+        <a href="{{ url_for('dataset.new_version', dataset_id=dataset.id) }}"
+           class="btn btn-outline-primary btn-sm" id="new-version-button" style="border-radius: 5px;">
+            <i data-feather="plus-circle" class="center-button-icon"></i>
+            {% if open_draft %}Continue version {{ open_draft.number }}{% else %}New version{% endif %}
+        </a>
+    </div>
+    {% endif %}
 
 </div>
 

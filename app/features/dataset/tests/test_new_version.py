@@ -1,6 +1,7 @@
 """New major version of a published dataset against fakenodo (#38)."""
 
 import hashlib
+import io
 import os
 from types import SimpleNamespace
 
@@ -55,6 +56,15 @@ def uploads(tmp_path, monkeypatch):
 
 def _owner(email):
     return UserRepository().create(email=email, password="secret")
+
+
+def _login(test_client, email):
+    response = test_client.post(
+        "/login",
+        data={"email": email, "password": "secret"},
+        follow_redirects=False,
+    )
+    assert response.status_code in (302, 303)
 
 
 def _md5(data: bytes) -> str:
@@ -354,3 +364,126 @@ def test_only_published_datasets_get_a_new_version_and_drafts_are_unique(test_ap
         service.discard(draft)
         assert not os.path.isdir(directory)
         assert [version.number for version in db.session.get(BaseDataset, workflow.id).dataset_versions] == [1]
+
+
+# ── UI (#39) ──────────────────────────────────────────────────────────────
+
+
+def test_new_version_ui_is_owner_only_and_starts_a_draft(test_app, test_client, uploads, fakenodo):
+    with test_app.app_context():
+        dataset = published_uvl_dataset(_owner("ui-owner@example.com"))
+        _owner("ui-stranger@example.com")
+        dataset_id, doi = dataset.id, dataset.ds_meta_data.dataset_doi
+
+    _login(test_client, "ui-owner@example.com")
+    owner_page = test_client.get(f"/doi/{doi}/").get_data(as_text=True)
+    assert 'id="new-version-button"' in owner_page
+
+    editor = test_client.get(f"/dataset/{dataset_id}/new-version")
+    assert editor.status_code == 200
+    assert "Start a new version" in editor.get_data(as_text=True)
+
+    started = test_client.post(
+        f"/dataset/{dataset_id}/new-version/start",
+        data={"change_note": "UI release"},
+        follow_redirects=True,
+    )
+    body = started.get_data(as_text=True)
+    assert started.status_code == 200
+    assert "Files in draft v2" in body
+    assert "Publishing this draft will create version 2 with a new DOI" in body
+
+    test_client.get("/logout")
+    _login(test_client, "ui-stranger@example.com")
+    assert test_client.get(f"/dataset/{dataset_id}/new-version").status_code == 403
+    assert test_client.post(f"/dataset/{dataset_id}/new-version/start", data={}).status_code == 403
+    assert 'id="new-version-button"' not in test_client.get(f"/doi/{doi}/").get_data(as_text=True)
+
+
+def test_owner_can_add_replace_remove_and_publish_from_the_ui(test_app, test_client, uploads, fakenodo):
+    with test_app.app_context():
+        dataset = published_uvl_dataset(_owner("ui-flow@example.com"))
+        dataset_id, first_doi = dataset.id, dataset.ds_meta_data.dataset_doi
+
+    _login(test_client, "ui-flow@example.com")
+    test_client.post(
+        f"/dataset/{dataset_id}/new-version/start",
+        data={"change_note": "Prepared in the UI"},
+    )
+
+    added = test_client.post(
+        f"/dataset/{dataset_id}/new-version/files/add",
+        data={"file": (io.BytesIO(UVL_V1), "extra.uvl"), "name": "", "title": "Extra model"},
+        content_type="multipart/form-data",
+        follow_redirects=True,
+    )
+    assert added.status_code == 200
+    assert "extra.uvl added to the draft" in added.get_data(as_text=True)
+
+    replaced = test_client.post(
+        f"/dataset/{dataset_id}/new-version/files/replace",
+        data={"name": "model.uvl", "file": (io.BytesIO(UVL_V2), "model.uvl")},
+        content_type="multipart/form-data",
+        follow_redirects=True,
+    )
+    assert replaced.status_code == 200
+
+    removed = test_client.post(
+        f"/dataset/{dataset_id}/new-version/files/remove",
+        data={"name": "extra.uvl"},
+        follow_redirects=True,
+    )
+    assert removed.status_code == 200
+
+    noted = test_client.post(
+        f"/dataset/{dataset_id}/new-version/note",
+        data={"change_note": "Published from the UI"},
+        follow_redirects=True,
+    )
+    assert noted.status_code == 200
+
+    published = test_client.post(
+        f"/dataset/{dataset_id}/new-version/publish",
+        data={},
+        follow_redirects=True,
+    )
+    assert published.status_code == 200
+    assert "Version 2" in published.get_data(as_text=True)
+
+    with test_app.app_context():
+        dataset = db.session.get(BaseDataset, dataset_id)
+        first = dataset.get_version_by_number(1)
+        second = dataset.latest_published_dataset_version()
+        assert second.number == 2
+        assert second.change_note == "Published from the UI"
+        assert second.doi and second.doi != first_doi
+        assert dataset.ds_meta_data.dataset_doi == second.doi
+        assert [file.name for file in second.files()] == ["model.uvl"]
+        old_path = os.path.join(HubfileService().read_directory(dataset, first), "model.uvl")
+        assert open(old_path, "rb").read() == UVL_V1
+        new_path = HubfileService().get_path_by_hubfile(second.files()[0])
+        assert open(new_path, "rb").read() == UVL_V2
+
+
+def test_workflow_owner_sees_the_new_version_action_and_editor(test_app, test_client, uploads, fakenodo):
+    with test_app.app_context():
+        workflow = published_workflow(_owner("wf-ui@example.com"))
+        workflow_id = workflow.id
+
+    _login(test_client, "wf-ui@example.com")
+    detail = test_client.get(f"/workflow/{workflow_id}").get_data(as_text=True)
+    assert 'id="new-version-button"' in detail
+
+    editor = test_client.get(f"/dataset/{workflow_id}/new-version")
+    assert editor.status_code == 200
+    assert "Start a new version" in editor.get_data(as_text=True)
+
+    started = test_client.post(
+        f"/dataset/{workflow_id}/new-version/start",
+        data={"change_note": "Workflow UI"},
+        follow_redirects=True,
+    )
+    body = started.get_data(as_text=True)
+    assert started.status_code == 200
+    assert "Files in draft v2" in body
+    assert "actionhub.yaml" in body

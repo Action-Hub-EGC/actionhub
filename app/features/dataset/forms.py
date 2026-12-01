@@ -1,5 +1,5 @@
 from flask_wtf import FlaskForm
-from wtforms import FieldList, FormField, SelectField, StringField, SubmitField, TextAreaField
+from wtforms import FieldList, FileField, FormField, HiddenField, SelectField, StringField, SubmitField, TextAreaField
 from wtforms.validators import URL, DataRequired, Optional
 
 from app.features.dataset.models import PublicationType
@@ -94,3 +94,42 @@ class DataSetForm(FlaskForm):
 
     def get_feature_models(self):
         return [fm.get_feature_model() for fm in self.feature_models]
+
+
+class NewVersionForm(FlaskForm):
+    """Change note for the next major version.
+
+    The same form is used to start the draft and to save the note while the
+    draft is open.
+    """
+
+    change_note = TextAreaField("Change note", validators=[Optional()])
+    submit = SubmitField("Save change note")
+
+
+class VersionFileForm(FlaskForm):
+    """Add one file to the draft. ``name`` is optional for workflow paths."""
+
+    file = FileField("File", validators=[DataRequired()])
+    name = StringField("File name (optional)")
+    title = StringField("Title (UVL only)")
+    submit = SubmitField("Add file")
+
+
+class ReplaceVersionFileForm(FlaskForm):
+    name = HiddenField(validators=[DataRequired()])
+    file = FileField("Replacement file", validators=[DataRequired()])
+    submit = SubmitField("Replace")
+
+
+class RemoveVersionFileForm(FlaskForm):
+    name = HiddenField(validators=[DataRequired()])
+    submit = SubmitField("Remove")
+
+
+class PublishNewVersionForm(FlaskForm):
+    submit = SubmitField("Publish new version")
+
+
+class DiscardNewVersionForm(FlaskForm):
+    submit = SubmitField("Discard draft")

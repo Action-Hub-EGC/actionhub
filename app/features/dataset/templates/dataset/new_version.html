@@ -1,0 +1,182 @@
+{% extends "base_template.html" %}
+
+{% block title %}New version · {{ dataset.ds_meta_data.title }}{% endblock %}
+
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-start mb-3">
+    <div>
+        <a href="{{ url_for('dataset.subdomain_index', doi=dataset.ds_meta_data.dataset_doi) }}"
+           class="btn btn-outline-secondary btn-sm mb-2">
+            <i data-feather="arrow-left"></i> Back to dataset
+        </a>
+        <h1 class="h2 mb-1"><b>New version</b> · {{ dataset.ds_meta_data.title }}</h1>
+        <p class="text-secondary mb-0">
+            Create version {{ draft.number if draft else latest.number + 1 }} without touching version {{ latest.number }}.
+        </p>
+    </div>
+    <span class="badge bg-dark fs-6">{{ dataset.type|upper }}</span>
+</div>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+{% for category, message in messages %}
+<div class="alert alert-{{ category }}" role="alert">{{ message }}</div>
+{% endfor %}
+{% endwith %}
+
+{% if not draft %}
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h3 class="h4">Start a new version</h3>
+                <p>
+                    A new version is created from version {{ latest.number }}. You can add, replace and remove
+                    files before publishing. The old version keeps its DOI and its files.
+                </p>
+                <div class="alert alert-warning" role="alert">
+                    Publishing the draft will create <strong>version {{ latest.number + 1 }} with a new DOI</strong>.
+                    The concept DOI stays the same.
+                </div>
+                <form method="POST" action="{{ url_for('dataset.start_new_version', dataset_id=dataset.id) }}">
+                    {{ form.hidden_tag() }}
+                    <div class="mb-3">
+                        {{ form.change_note.label(class="form-label") }}
+                        {{ form.change_note(class="form-control", rows=3, placeholder="What changes in this version?") }}
+                    </div>
+                    <button type="submit" class="btn btn-primary" id="start-new-version">Start new version</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% else %}
+<div class="alert alert-info" role="alert" id="new-version-confirmation">
+    <strong>Publishing this draft will create version {{ draft.number }} with a new DOI.</strong>
+    Version {{ latest.number }} and its files stay unchanged. Concept DOI:
+    <a href="{{ url_for('dataset.subdomain_index', doi=dataset.ds_meta_data.concept_doi) }}">
+        {{ dataset.ds_meta_data.concept_doi or 'not assigned' }}
+    </a>.
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card shadow-sm mb-3">
+            <div class="card-body">
+                <h3 class="h4">Files in draft v{{ draft.number }}</h3>
+                <p class="text-secondary small mb-3">
+                    Replace a file or remove it. Published versions are immutable; all changes are local to this draft.
+                </p>
+                <div class="table-responsive">
+                    <table class="table table-sm align-middle" id="new-version-files">
+                        <thead>
+                            <tr>
+                                <th>File</th>
+                                <th>Size</th>
+                                <th>Replace</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for file in draft.files() %}
+                            <tr id="draft-file-{{ loop.index }}">
+                                <td><code>{{ file.name }}</code></td>
+                                <td>{{ file.get_formatted_size() }}</td>
+                                <td>
+                                    <form method="POST"
+                                          action="{{ url_for('dataset.replace_new_version_file', dataset_id=dataset.id) }}"
+                                          enctype="multipart/form-data" class="d-flex gap-2">
+                                        {{ replace_form.csrf_token }}
+                                        <input type="hidden" name="name" value="{{ file.name }}">
+                                        <input type="file" name="file" class="form-control form-control-sm" required>
+                                        <button type="submit" class="btn btn-outline-primary btn-sm">Replace</button>
+                                    </form>
+                                </td>
+                                <td>
+                                    <form method="POST"
+                                          action="{{ url_for('dataset.remove_new_version_file', dataset_id=dataset.id) }}"
+                                          onsubmit="return confirm('Remove {{ file.name }} from the draft?');">
+                                        {{ remove_form.csrf_token }}
+                                        <input type="hidden" name="name" value="{{ file.name }}">
+                                        <button type="submit" class="btn btn-outline-danger btn-sm">Remove</button>
+                                    </form>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="card shadow-sm mb-3">
+            <div class="card-body">
+                <h3 class="h4">Add a file</h3>
+                <form method="POST" action="{{ url_for('dataset.add_new_version_file', dataset_id=dataset.id) }}"
+                      enctype="multipart/form-data">
+                    {{ add_form.hidden_tag() }}
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            {{ add_form.file.label(class="form-label") }}
+                            {{ add_form.file(class="form-control", required=True) }}
+                        </div>
+                        <div class="col-md-6">
+                            {{ add_form.name.label(class="form-label") }}
+                            {{ add_form.name(class="form-control", placeholder="Optional, e.g. fixtures/data.json") }}
+                            <div class="form-text">Leave empty to use the uploaded file name. Workflows accept folders.</div>
+                        </div>
+                        <div class="col-md-6">
+                            {{ add_form.title.label(class="form-label") }}
+                            {{ add_form.title(class="form-control", placeholder="Optional") }}
+                        </div>
+                        <div class="col-md-6 d-flex align-items-end">
+                            {{ add_form.submit(class="btn btn-primary", id="add-version-file") }}
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h3 class="h4">Change note</h3>
+                <form method="POST" action="{{ url_for('dataset.save_new_version_note', dataset_id=dataset.id) }}">
+                    {{ form.hidden_tag() }}
+                    <div class="mb-3">
+                        {{ form.change_note(class="form-control", rows=3) }}
+                    </div>
+                    {{ form.submit(class="btn btn-outline-primary", id="save-change-note") }}
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h3 class="h4">Publish v{{ draft.number }}</h3>
+                <p class="text-secondary small">
+                    The draft is validated first. For workflows, the package and its security grade are checked again.
+                </p>
+                <form method="POST" action="{{ url_for('dataset.publish_new_version', dataset_id=dataset.id) }}"
+                      onsubmit="return confirm('Publish version {{ draft.number }} and create a new DOI?');">
+                    {{ publish_form.hidden_tag() }}
+                    <button type="submit" class="btn btn-primary w-100" id="publish-new-version">
+                        <i data-feather="upload-cloud"></i> Publish and create DOI
+                    </button>
+                </form>
+                <hr>
+                <form method="POST" action="{{ url_for('dataset.discard_new_version', dataset_id=dataset.id) }}"
+                      onsubmit="return confirm('Discard draft version {{ draft.number }}?');">
+                    {{ discard_form.hidden_tag() }}
+                    <button type="submit" class="btn btn-outline-danger w-100" id="discard-new-version">
+                        Discard draft
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+{% endblock %}
