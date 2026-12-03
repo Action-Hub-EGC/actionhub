@@ -59,9 +59,7 @@ def scroll_into_view(driver, element):
 
 def read_statistic(driver, label):
     """Return the integer the statistics card reports for ``label``."""
-    element = WebDriverWait(driver, 15).until(
-        EC.presence_of_element_located((By.ID, STAT_IDS[label]))
-    )
+    element = WebDriverWait(driver, 15).until(EC.presence_of_element_located((By.ID, STAT_IDS[label])))
     return int(element.find_element(By.TAG_NAME, "strong").text.strip())
 
 
