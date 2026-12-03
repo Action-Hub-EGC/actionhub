@@ -31,16 +31,28 @@ USER_ONE = {
     "name": "John",
     "surname": "Doe",
     "affiliation": "Some University",
-    "datasets": {"Sample dataset 1": "10.1234/dataset1", "Sample dataset 3": "10.1234/dataset3"},
-    "foreign_datasets": ["Sample dataset 2", "Sample dataset 4"],
+    "datasets": {
+        "Sample dataset 1": "10.1234/dataset1",
+        "Sample dataset 3": "10.1234/dataset3",
+        "secure-node-ci": "10.1234/workflow1",
+        "docker-image-publish": "10.1234/workflow3",
+    },
+    "draft_workflows": ["issue-label-bot"],
+    "foreign_datasets": ["Sample dataset 2", "Sample dataset 4", "python-test-matrix", "pr-preview-deploy"],
 }
 USER_TWO = {
     "email": "user2@example.com",
     "name": "Jane",
     "surname": "Doe",
     "affiliation": "Some University",
-    "datasets": {"Sample dataset 2": "10.1234/dataset2", "Sample dataset 4": "10.1234/dataset4"},
-    "foreign_datasets": ["Sample dataset 1", "Sample dataset 3"],
+    "datasets": {
+        "Sample dataset 2": "10.1234/dataset2",
+        "Sample dataset 4": "10.1234/dataset4",
+        "python-test-matrix": "10.1234/workflow2",
+        "pr-preview-deploy": "10.1234/workflow6",
+    },
+    "draft_workflows": ["nightly-dependency-update"],
+    "foreign_datasets": ["Sample dataset 1", "Sample dataset 3", "secure-node-ci", "docker-image-publish"],
 }
 
 
@@ -111,7 +123,8 @@ def test_summary_describes_the_user_who_is_logged_in(user):
         assert f"Surname: {user['surname']}" in text
         assert f"Affiliation: {user['affiliation']}" in text
         assert f"Email: {user['email']}" in text
-        assert f"Uploaded datasets: {len(user['datasets'])} datasets" in text
+        expected_total = len(user["datasets"]) + len(user["draft_workflows"])
+        assert f"Uploaded datasets: {expected_total} datasets" in text
         # The navbar greets the same person.
         assert f"{user['surname']}, {user['name']}" in driver.find_element(By.CSS_SELECTOR, "nav.navbar").text
     finally:
@@ -132,7 +145,8 @@ def test_summary_lists_only_the_datasets_owned_by_the_user(user):
             for row in driver.find_elements(By.CSS_SELECTOR, "table tbody tr")
         ]
 
-        assert sorted(titles) == sorted(user["datasets"])
+        expected = set(user["datasets"]) | set(user["draft_workflows"])
+        assert sorted(titles) == sorted(expected)
         for foreign in user["foreign_datasets"]:
             assert foreign not in titles
     finally:
@@ -158,9 +172,12 @@ def test_summary_dataset_titles_link_to_their_own_dataset_page():
             for link in driver.find_elements(By.CSS_SELECTOR, "table tbody tr a")
         }
 
-        assert sorted(links) == sorted(USER_ONE["datasets"])
+        expected = set(USER_ONE["datasets"]) | set(USER_ONE["draft_workflows"])
+        assert sorted(links) == sorted(expected)
         for title, doi in USER_ONE["datasets"].items():
             assert links[title].endswith(f"/doi/{doi}")
+        for title in USER_ONE["draft_workflows"]:
+            assert "/workflow/" in links[title]
     finally:
         close_driver(driver)
 

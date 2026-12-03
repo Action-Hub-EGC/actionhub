@@ -117,7 +117,7 @@ def test_zenodo_service_publish_flow_against_fakenodo(test_app, clean_database, 
         assert created["metadata"]["title"] == "Contract dataset"
         assert created["metadata"]["upload_type"] == "publication"
         assert created["metadata"]["publication_type"] == "article"
-        assert created["metadata"]["keywords"] == ["ci", "workflow", "uvlhub"]
+        assert created["metadata"]["keywords"] == ["ci", "workflow", "actionhub"]
         assert created["metadata"]["creators"] == [
             {"name": "Jane Doe", "affiliation": "US", "orcid": "0000-0001-2345-6789"}
         ]

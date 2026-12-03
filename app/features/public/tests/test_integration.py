@@ -1,6 +1,7 @@
 """HTTP integration tests for public via the Flask test client."""
 
 import pytest
+from bs4 import BeautifulSoup
 
 from app import db
 from app.features.auth.models import User
@@ -62,19 +63,23 @@ def _seed_landing_page_data():
     db.session.commit()
 
 
+def _stat(html: str, stat_id: str) -> int:
+    soup = BeautifulSoup(html, "html.parser")
+    return int(soup.find(id=stat_id).find("strong").get_text(strip=True))
+
+
 def test_index_renders_on_an_empty_database(test_app, test_client):
     """A fresh install must not blow up on the landing page."""
     response = test_client.get("/")
     assert response.status_code == 200
 
     html = response.get_data(as_text=True)
-    assert "Hub statistics" in html
-    assert "0 datasets" in html
-    assert "0 feature models" in html
-    assert "0 datasets viewed" in html
-    assert "0 feature models viewed" in html
-    assert "0 datasets downloaded" in html
-    assert "0 feature models downloaded" in html
+    assert "Estadísticas del hub" in html
+    assert _stat(html, "stat-publications") == 0
+    assert _stat(html, "stat-workflows") == 0
+    assert _stat(html, "stat-feature-models") == 0
+    assert _stat(html, "stat-views") == 0
+    assert _stat(html, "stat-downloads") == 0
 
 
 def test_index_shows_the_hub_statistics(test_app, test_client):
@@ -83,12 +88,11 @@ def test_index_shows_the_hub_statistics(test_app, test_client):
 
     html = test_client.get("/").get_data(as_text=True)
 
-    assert "2 datasets" in html
-    assert "3 feature models" in html
-    assert "4 datasets viewed" in html
-    assert "5 feature models viewed" in html
-    assert "6 datasets downloaded" in html
-    assert "7 feature models downloaded" in html
+    assert _stat(html, "stat-publications") == 2
+    assert _stat(html, "stat-workflows") == 0
+    assert _stat(html, "stat-feature-models") == 3
+    assert _stat(html, "stat-views") == 4
+    assert _stat(html, "stat-downloads") == 6
 
 
 def test_index_lists_only_synchronized_datasets(test_app, test_client):
@@ -133,4 +137,7 @@ def test_index_renders_a_synchronized_dataset_without_tags(test_app, test_client
 def test_index_is_available_to_anonymous_visitors(test_client):
     response = test_client.get("/", follow_redirects=False)
     assert response.status_code == 200
-    assert "Sign up" in response.get_data(as_text=True)
+    html = response.get_data(as_text=True)
+    assert "Crear cuenta" in html
+    assert 'href="/signup"' in html
+    assert 'href="/login"' in html

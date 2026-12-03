@@ -314,46 +314,30 @@
         </div>
         {% endif %}
 
+        {% set cite_version = viewing_version if viewing_version is defined and viewing_version else none %}
+        {% set cite_doi = (cite_version.doi if cite_version and cite_version.doi else dataset.ds_meta_data.dataset_doi) %}
+        {% set cite_authors = dataset.ds_meta_data.authors | map(attribute='name') | join(', ') %}
+        {% set cite_text = cite_authors ~ ' (' ~ dataset.created_at.strftime('%Y') ~ '). ' ~ dataset.ds_meta_data.title ~ (' (Version ' ~ cite_version.number ~ ')' if cite_version else '') ~ '. ActionHub. ' ~ dataset.get_public_doi() %}
         <div class="card">
-
             <div class="card-body">
-
-                <h3> Related publication </h3>
-                
-                David Romero-Organvidez, José A. Galindo, Chico Sundermann, Jose-Miguel Horcas, David Benavides,
-                <i>UVLHub: A feature model data repository using UVL and open science principles</i>,
-                Journal of Systems and Software,
-                2024,
-                112150,
-                ISSN 0164-1212,
-                <a href="https://doi.org/10.1016/j.jss.2024.112150" target="_blank">https://doi.org/10.1016/j.jss.2024.112150</a>
-
+                <h3>Cite this dataset</h3>
+                <p class="text-secondary small mb-2">
+                    Usa el DOI de la versión que estás viendo. El Concept DOI enlaza siempre a la última versión publicada.
+                </p>
+                <div class="input-group">
+                    <input id="dataset-citation" class="form-control form-control-sm" type="text"
+                           value="{{ cite_text }}" readonly>
+                    <button class="btn btn-outline-secondary btn-sm" type="button"
+                            onclick="copyValue('dataset-citation')">
+                        <i data-feather="clipboard" class="center-button-icon"></i> Copy
+                    </button>
+                </div>
+                {% if cite_doi %}
+                <div class="mt-2 small">
+                    DOI: <a href="{{ dataset.get_public_doi() }}">{{ cite_doi }}</a>
+                </div>
+                {% endif %}
             </div>
-
-            <div class="card-body mt-0 pt-0">
-
-                <button onclick="copyText('bibtex_cite')" class="btn btn-light btn-sm" style="border-radius: 5px; margin-right: 10px">
-                    <i data-feather="clipboard" class="center-button-icon"></i>
-                    Copy in BibTex
-                </button>
-
-                <button onclick="copyText('ris_cite')" class="btn btn-light btn-sm" style="border-radius: 5px;">
-                    <i data-feather="clipboard" class="center-button-icon"></i>
-                    Copy in RIS
-                </button>
-
-                <button onclick="copyText('apa_cite')" class="btn btn-light btn-sm" style="border-radius: 5px;">
-                    <i data-feather="clipboard" class="center-button-icon"></i>
-                    Copy in APA
-                </button>
-
-                <button onclick="copyText('text_cite')" class="btn btn-light btn-sm" style="border-radius: 5px;">
-                    <i data-feather="clipboard" class="center-button-icon"></i>
-                    Copy in text
-                </button>
-
-            </div>
-
         </div>
 
 

@@ -21,8 +21,9 @@ def index():
     logger.info("Access index")
     return render_template(
         "public/index.html",
-        datasets=dataset_service.latest_synchronized(),
-        datasets_counter=dataset_service.count_synchronized_datasets(),
+        datasets=dataset_service.latest_publications(),
+        datasets_counter=dataset_service.count_published(),
+        workflows_counter=dataset_service.count_workflows(),
         feature_models_counter=feature_model_service.count_feature_models(),
         total_dataset_downloads=dataset_service.total_dataset_downloads(),
         total_feature_model_downloads=feature_model_service.total_feature_model_downloads(),

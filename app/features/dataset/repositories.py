@@ -152,6 +152,24 @@ class DataSetRepository(BaseRepository):
     def count_unsynchronized_datasets(self):
         return self.model.query.join(DSMetaData).filter(DSMetaData.dataset_doi.is_(None)).count()
 
+    def count_workflows(self):
+        """Published or draft workflow datasets, for the public landing page."""
+        return self.model.query.filter(self.model.type == "workflow").count()
+
+    def count_published(self):
+        """Published datasets of every type, for the public landing page."""
+        return BaseDataset.query.join(DSMetaData).filter(DSMetaData.dataset_doi.isnot(None)).count()
+
+    def latest_publications(self):
+        """Newest published datasets of every type, capped at five."""
+        return (
+            BaseDataset.query.join(DSMetaData)
+            .filter(DSMetaData.dataset_doi.isnot(None))
+            .order_by(desc(BaseDataset.id))
+            .limit(5)
+            .all()
+        )
+
     def paginate_for_user(self, user_id: int, page: int, per_page: int):
         """Datasets of every type owned by *user_id*, newest first."""
         return (

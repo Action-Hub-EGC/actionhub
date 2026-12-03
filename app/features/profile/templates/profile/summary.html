@@ -167,18 +167,18 @@
                             <tr>
                                 <td>
 
-                                    {% if dataset.type == 'workflow' %}
-                                        <a href="{{ url_for('workflow.detail', dataset_id=dataset.id) }}">
+                                    {% if dataset.ds_meta_data.dataset_doi %}
+                                        <a href="{{ dataset.get_uvlhub_doi() }}">
                                             {{ dataset.ds_meta_data.title }}
                                         </a>
-                                    {% elif dataset.ds_meta_data.dataset_doi %}
-                                        <a href="{{ dataset.get_uvlhub_doi() }}">
+                                    {% elif dataset.type == 'workflow' %}
+                                        <a href="{{ url_for('workflow.detail', dataset_id=dataset.id) }}">
                                             {{ dataset.ds_meta_data.title }}
                                         </a>
                                     {% else %}
                                         <a href="{{ url_for('dataset.get_unsynchronized_dataset', dataset_id=dataset.id) }}">
                                             {{ dataset.ds_meta_data.title }}
-                                        </a>                                    
+                                        </a>
                                     {% endif %}
 
                                     

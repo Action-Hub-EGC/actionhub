@@ -84,6 +84,15 @@ class DataSetService(BaseService):
     def count_synchronized_datasets(self):
         return self.repository.count_synchronized_datasets()
 
+    def count_workflows(self):
+        return self.repository.count_workflows()
+
+    def count_published(self):
+        return self.repository.count_published()
+
+    def latest_publications(self):
+        return self.repository.latest_publications()
+
     def count_authors(self) -> int:
         return self.author_repository.count()
 

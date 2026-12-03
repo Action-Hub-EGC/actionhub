@@ -3,7 +3,7 @@ from splent_framework.resources.generic_resource import create_resource
 from splent_framework.serialisers.serializer import Serializer
 
 from app import db
-from app.features.dataset.models import BaseDataset, DataSet
+from app.features.dataset.models import BaseDataset
 from app.features.metrics.services import DatasetCounterService
 
 file_fields = {"file_id": "id", "file_name": "name", "size": "get_formatted_size"}
@@ -19,11 +19,15 @@ dataset_fields = {
 
 dataset_serializer = Serializer(dataset_fields, related_serializers={"files": file_serializer})
 
-_DataSetResource = create_resource(DataSet, dataset_serializer)
+_DataSetResource = create_resource(BaseDataset, dataset_serializer)
 
 
 class DataSetResource(_DataSetResource):
-    """Keep the historical API name while the model is split by type."""
+    """Keep the historical API name while the model is split by type.
+
+    ``BaseDataset`` is queried so the listing serves both UVL and workflow
+    datasets with the same serializer.
+    """
 
     def __init__(self):
         super().__init__()
@@ -40,6 +44,16 @@ class DataSetResource(_DataSetResource):
         for item in items:
             item["counts"] = counts[item["dataset_id"]]
         return body, status
+
+    def post(self) -> tuple:
+        """The public API is read-only; uploads go through the HTML forms."""
+        return {"message": "Method not allowed"}, 405
+
+    def put(self, id: int) -> tuple:
+        return {"message": "Method not allowed"}, 405
+
+    def delete(self, id: int) -> tuple:
+        return {"message": "Method not allowed"}, 405
 
 
 class DataSetStatsResource(Resource):

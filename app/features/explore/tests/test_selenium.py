@@ -25,14 +25,20 @@ from tests.selenium_support import close_driver, get_host_for_selenium_testing, 
 
 pytestmark = pytest.mark.e2e
 
-# Seeded development data. Every seeded dataset is synchronized, so all of
-# them are searchable.
-SEEDED_DATASET_TITLES = {
+# Seeded development data. Four UVL datasets and four published workflows.
+SEEDED_UVL_TITLES = {
     "Sample dataset 1",
     "Sample dataset 2",
     "Sample dataset 3",
     "Sample dataset 4",
 }
+SEEDED_WORKFLOW_TITLES = {
+    "secure-node-ci",
+    "python-test-matrix",
+    "docker-image-publish",
+    "pr-preview-deploy",
+}
+SEEDED_DATASET_TITLES = SEEDED_UVL_TITLES | SEEDED_WORKFLOW_TITLES
 SEEDED_DATASET_COUNT = len(SEEDED_DATASET_TITLES)
 
 # "file7.uvl" is the only seeded UVL file whose name contains "file7", and it
@@ -195,10 +201,10 @@ def test_filtering_by_a_publication_type_nobody_uses_empties_the_result_list():
         publication_type.select_by_value("book")
         wait_for_results(driver, 0)
 
-        # Every seeded dataset is a data management plan.
+        # Every seeded UVL dataset is a data management plan; workflows use NONE.
         publication_type.select_by_value("datamanagementplan")
-        cards = wait_for_results(driver, SEEDED_DATASET_COUNT)
-        assert card_titles(cards) == SEEDED_DATASET_TITLES
+        cards = wait_for_results(driver, len(SEEDED_UVL_TITLES))
+        assert card_titles(cards) == SEEDED_UVL_TITLES
     finally:
         close_driver(driver)
 

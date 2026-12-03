@@ -311,6 +311,13 @@ def test_api_returns_a_single_dataset_or_404(test_client):
     assert missing.get_json()["message"] == "DataSet not found"
 
 
+def test_api_is_read_only(test_client):
+    """A public catalog API must not allow anonymous writes."""
+    assert test_client.post("/api/v1/datasets/", json={}).status_code == 405
+    assert test_client.put("/api/v1/datasets/1", json={}).status_code == 405
+    assert test_client.delete("/api/v1/datasets/1").status_code == 405
+
+
 # --- Per-dataset counts (#67) ---
 
 

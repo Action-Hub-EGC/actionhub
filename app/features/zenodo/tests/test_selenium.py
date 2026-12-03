@@ -28,6 +28,8 @@ Everything below is read-only: no deposition is ever created through the
 browser.
 """
 
+import os
+
 import pytest
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support import expected_conditions as EC
@@ -56,8 +58,10 @@ def _connection_check(driver, host):
 
 
 def _record_url(deposition_id):
-    # Development points at the Zenodo sandbox rather than production.
-    return f"https://sandbox.zenodo.org/records/{deposition_id}"
+    # Development points at fakenodo; the browser-facing base comes from the
+    # same variable the application uses.
+    base = os.getenv("ZENODO_RECORD_URL", "http://localhost:8000/api/deposit/depositions")
+    return f"{base.rstrip('/')}/{deposition_id}"
 
 
 def test_connection_check_answers_anonymous_callers_with_a_success_flag():
