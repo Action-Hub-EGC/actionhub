@@ -14,7 +14,11 @@ El workflow [`CI_security.yml`](../.github/workflows/CI_security.yml) ejecuta cu
 
 bandit también genera un informe JSON con todas las severidades, que se puede descargar como artefacto `bandit-report` de cada ejecución.
 
-El propio workflow cumple las reglas que ActionHub aplica a los workflows publicados: todas las acciones están fijadas por SHA (SEC-01), los permisos son explícitos y mínimos (SEC-02 y SEC-03), y cada job tiene `timeout-minutes` y `concurrency`. Trivy se ejecuta desde su imagen oficial fijada por digest, no con `aquasecurity/trivy-action`, porque las etiquetas de esa acción se comprometieron en 2026.
+Los workflows del propio proyecto cumplen las reglas que ActionHub aplica a los
+workflows publicados: todas las acciones de `CI_pipeline`, `CI_security`,
+`CI_branch`, `CI_e2e`, `CI_load`, `CD_staging` y `CD_registry` están fijadas por
+SHA (SEC-01), los permisos son explícitos y mínimos (SEC-02 y SEC-03), y los
+jobs tienen `timeout-minutes` y `concurrency` donde aplica. Trivy se ejecuta desde su imagen oficial fijada por digest, no con `aquasecurity/trivy-action`, porque las etiquetas de esa acción se comprometieron en 2026.
 
 ## Ejecución en local
 

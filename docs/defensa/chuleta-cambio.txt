@@ -1,0 +1,51 @@
+ACTIONHUB · CAMBIO EN VIVO · CHULETA
+====================================
+
+1. RAMA
+   git switch trunk
+   git pull --ff-only origin trunk
+   git switch -c feature/77-cambio-defensa
+
+2. EDITAR (PowerShell)
+   python -c "from pathlib import Path; p=Path('app/features/public/templates/public/index.html'); s=p.read_text(encoding='utf-8'); s=s.replace('Workflows de GitHub Actions, versionados y citables.', 'Workflows de GitHub Actions, versionados, validados y citables.'); p.write_text(s, encoding='utf-8')"
+
+3. VER
+   http://localhost  (Ctrl+F5)
+
+4. TEST
+   docker compose -f docker/docker-compose.dev.yml exec -T web pytest app/features/public/tests -q
+
+5. COMMIT
+   git add app/features/public/templates/public/index.html
+   git commit -m "feat(ui): actualizar mensaje de portada para la defensa (#77)"
+   git push -u origin feature/77-cambio-defensa
+
+6. CI
+   gh run list --branch feature/77-cambio-defensa --limit 1
+   gh run watch $(gh run list --branch feature/77-cambio-defensa --limit 1 --json databaseId --jq '.[0].databaseId') --exit-status
+
+7. MERGE
+   git switch trunk
+   git pull --ff-only origin trunk
+   git merge --ff-only feature/77-cambio-defensa
+   git push origin trunk
+
+8. CD
+   gh run list --workflow "CD staging" --branch trunk --limit 1
+   gh run watch $(gh run list --workflow "CD staging" --branch trunk --limit 1 --json databaseId --jq '.[0].databaseId') --exit-status
+
+9. VERIFICAR
+   curl -s https://actionhub-staging.onrender.com/health | jq
+   curl -s https://actionhub-staging.onrender.com/ | grep -o "Workflows de GitHub Actions[^<]*"
+
+10. LIMPIAR
+   git push origin --delete feature/77-cambio-defensa
+   git branch -d feature/77-cambio-defensa
+
+FRASES
+- "El cambio es una línea de plantilla; no toca lógica ni datos."
+- "El CI completo tarda unos cuatro minutos."
+- "El merge es --ff-only para mantener la historia lineal."
+- "El CD espera al CI del mismo SHA."
+- "/health devuelve el commit desplegado."
+- "La release de entrega no se mueve."

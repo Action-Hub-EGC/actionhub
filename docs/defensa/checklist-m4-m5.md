@@ -1,48 +1,60 @@
-# Checklist M4 · Cierre y M5 · Defensa
+# Checklist interno M4 · Cierre y M5 · Defensa
 
-## M4 · Cierre — entrega 07/12/2026
+Documento de trabajo del equipo. El checklist oficial, con fechas y entrega, está
+en [`checklist-entrega-oficial.md`](checklist-entrega-oficial.md).
+
+## M4 · Cierre — 07/12/2026
 
 Responsable: `@Alexr-z`. Apoyo: `@GBK4935`. Issue: [#76](https://github.com/Action-Hub-EGC/actionhub/issues/76).
 
-- [ ] README con estado M3, release `v0.3.0-m3`, staging y GHCR.
-- [ ] Documentación de dominio actualizada: versionado, tipos de dataset, seguridad y métricas.
-- [ ] Documentación de API actualizada: datasets, stats, badge y contadores.
-- [ ] ADRs revisados y enlazados desde `docs/README.md`.
-- [ ] Diario al día: `ACTA-2026-11` y `ACTA-2026-12`.
-- [ ] Evidencia de staging: run de `CD staging`, `/health`, `/login` y smoke.
-- [ ] Evidencia de GHCR: release y digest de la imagen.
-- [ ] Primera ejecución de `E2E (Selenium)` y `Load (Locust)` revisada.
+- [x] README con estado, release, staging y GHCR.
+- [x] Documentación de dominio actualizada.
+- [x] Documentación de API (`docs/api.md`).
+- [x] Arquitectura (`docs/arquitectura.md`).
+- [x] ADRs 001–010 escritos y enlazados.
+- [x] Diario al día: `ACTA-2026-11` y `ACTA-2026-12`.
+- [x] Kanban documentado (`docs/kanban/`).
+- [x] Catálogo completo de issues.
+- [x] Evidencia de staging y GHCR.
+- [x] Guía de estudio y material de defensa.
+- [ ] Primera ejecución de `E2E (Selenium)` revisada.
+- [ ] Primera ejecución de `Load (Locust)` revisada.
 - [ ] Revisión cruzada de la documentación por otra persona.
 - [ ] Release `v0.4.0-m4` creada y verificada.
+- [ ] GHCR público o servidor autenticado.
 
 ## M5 · Defensa — 16/12/2026
 
 Responsable: `@GBK4935`. Apoyo: `@Alexr-z`. Issue: [#77](https://github.com/Action-Hub-EGC/actionhub/issues/77).
 
-- [ ] Guion de demo de 5 minutos cerrado: [`guion-demo.md`](guion-demo.md).
-- [ ] Reparto de turnos confirmado.
-- [ ] Datos sembrados y entorno local probados.
-- [ ] Vídeo de respaldo grabado y accesible.
-- [ ] Presentación de defensa generada y revisada.
+- [x] Guion de demo de 5 minutos.
+- [x] Guion de vídeo de 10 minutos.
+- [x] Runbook de cambio en vivo.
+- [x] Banco de preguntas.
+- [x] Checklist oficial.
+- [ ] Reparto de turnos confirmado por los seis.
+- [ ] Datos sembrados y entorno local probados en cada portátil.
+- [ ] Vídeo grabado, editado y subido.
+- [ ] Presentación actualizada a `v0.4.0-m4`.
 - [ ] Ensayo completo con cronómetro.
 - [ ] Plan B probado sin Docker/red.
-- [ ] Preguntas previsibles preparadas.
-- [ ] Evidencias de M3/M4 enlazadas en la presentación.
+- [ ] Hoja de evaluación impresa y firmada.
 - [ ] Defensa del 16/12.
 
 ## Orden recomendado
 
 | Fecha | Trabajo |
 | --- | --- |
-| 1–2 dic | Verificar GHCR, lanzar E2E/Load, cerrar README y acta |
-| 3–5 dic | #76: documentación, ADRs, API y diario |
-| 6 dic | Revisión cruzada de documentación |
-| 7 dic | Release M4 y verificación |
-| 8–12 dic | #77: guion, presentación y vídeo |
-| 15 dic | Ensayo general y plan B |
+| 3–5 dic | Cerrar documentación, ADRs, API, kanban y guía |
+| 5–6 dic | Revisión cruzada y correcciones |
+| 7 dic | Release `v0.4.0-m4` y verificación |
+| 8–10 dic | Grabar vídeo, montar y subir |
+| 10 dic | Ensayo de demo y cambio en vivo |
+| 11 dic | Enviar formulario antes de las 15:00 |
+| 12–15 dic | Ensayo de preguntas y plan B |
 | 16 dic | Defensa |
 
 ## Criterio de cierre
 
 - M4: documentación integrada, revisada y release publicada.
-- M5: demo ensayada, vídeo de respaldo y presentación revisada.
+- M5: demo ensayada, vídeo entregado, hoja firmada y defensa preparada.
