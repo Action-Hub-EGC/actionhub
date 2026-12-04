@@ -88,7 +88,7 @@ aquí, es que falta: añádelo.
 | Guía de estudio | Completa |
 | Defensa | Guiones y checklist |
 | Acta M3 | Cerrada |
-| Acta M4 | Pendiente de la release |
+| Acta M4 | Cerrada en `ACTA-2026-12` |
 
 La documentación se revisa antes de cada release. La release de cierre es
-`v0.4.0-m4`.
+[`v0.4.0-m4`](https://github.com/Action-Hub-EGC/actionhub/releases/tag/v0.4.0-m4).

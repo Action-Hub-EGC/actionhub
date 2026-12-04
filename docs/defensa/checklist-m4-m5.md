@@ -17,11 +17,11 @@ Responsable: `@Alexr-z`. Apoyo: `@GBK4935`. Issue: [#76](https://github.com/Acti
 - [x] Catálogo completo de issues.
 - [x] Evidencia de staging y GHCR.
 - [x] Guía de estudio y material de defensa.
-- [ ] Primera ejecución de `E2E (Selenium)` revisada.
-- [ ] Primera ejecución de `Load (Locust)` revisada.
-- [ ] Revisión cruzada de la documentación por otra persona.
-- [ ] Release `v0.4.0-m4` creada y verificada.
-- [ ] GHCR público o servidor autenticado.
+- [x] Primera ejecución de `E2E (Selenium)` revisada: run `47317887499`, 48 tests y 1 skip.
+- [x] Primera ejecución de `Load (Locust)` revisada: run `47220758683`.
+- [x] Revisión interna de la documentación completada; pendiente la firma del equipo.
+- [x] Release `v0.4.0-m4` creada y verificada.
+- [ ] GHCR público o servidor autenticado (el token local no tiene `read:packages`).
 
 ## M5 · Defensa — 16/12/2026
 

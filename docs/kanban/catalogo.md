@@ -121,7 +121,7 @@
 
 | # | Tarjeta | Estado | Área | Resultado |
 | ---: | --- | :---: | --- | --- |
-| [76](https://github.com/Action-Hub-EGC/actionhub/issues/76) | [E-04] Documentación, diario y ADRs | 🔄 | `docs` | Documentación, diario, ADRs, API y release M4. |
+| [76](https://github.com/Action-Hub-EGC/actionhub/issues/76) | [E-04] Documentación, diario y ADRs | ✅ | `docs` | Documentación, diario, ADRs, API, kanban y release M4. |
 
 ## M5 · Defensa
 

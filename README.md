@@ -17,13 +17,14 @@ gestiona workflows de GitHub Actions, sin dejar de soportar UVL.
 
 ## Estado
 
-**M3 · Calidad** cerrado y publicado en [`v0.3.0-m3`](https://github.com/Action-Hub-EGC/actionhub/releases/tag/v0.3.0-m3).
-**M4 · Cierre** en preparación; la release de entrega es `v0.4.0-m4`.
+**M4 · Cierre** cerrado y publicado en [`v0.4.0-m4`](https://github.com/Action-Hub-EGC/actionhub/releases/tag/v0.4.0-m4)
+el 4 de diciembre de 2026. M3 quedó cerrado en
+[`v0.3.0-m3`](https://github.com/Action-Hub-EGC/actionhub/releases/tag/v0.3.0-m3).
 
 - 716 tests y 93,43 % de cobertura; suelo del 90 %.
 - 0 issues abiertas de M3.
-- Staging: <https://actionhub-staging.onrender.com>.
-- Imagen: `ghcr.io/action-hub-egc/actionhub:latest`.
+- Staging: <https://actionhub-staging.onrender.com> (`/health` con commit `3911419`).
+- Imagen: `ghcr.io/action-hub-egc/actionhub:v0.4.0-m4` y `:latest`.
 - Entrega oficial: **11/12/2026, 15:00**.
 - Defensa: **16/12/2026, 12:50, aula A4.33, tutor DRO**.
 
@@ -50,6 +51,7 @@ gestiona workflows de GitHub Actions, sin dejar de soportar UVL.
 - [Cambio en vivo](docs/defensa/cambio-en-vivo.md)
 - [Banco de preguntas](docs/defensa/banco-preguntas.md)
 - [Presentación de defensa](docs/defensa/Defensa_ActionHub_M3.pptx)
+- [Release de cierre M4](https://github.com/Action-Hub-EGC/actionhub/releases/tag/v0.4.0-m4)
 
 ### Infraestructura
 
