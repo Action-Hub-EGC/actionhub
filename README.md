@@ -23,7 +23,7 @@ el 4 de diciembre de 2026. M3 quedó cerrado en
 
 - 716 tests y 93,43 % de cobertura; suelo del 90 %.
 - 0 issues abiertas de M3.
-- Staging: <https://actionhub-staging.onrender.com> (`/health` con commit `3911419`).
+- Staging: <https://actionhub-staging.onrender.com> (`/health` con commit `14c9f06`).
 - Imagen: `ghcr.io/action-hub-egc/actionhub:v0.4.0-m4` y `:latest`.
 - Entrega oficial: **11/12/2026, 15:00**.
 - Defensa: **16/12/2026, 12:50, aula A4.33, tutor DRO**.
