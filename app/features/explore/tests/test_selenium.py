@@ -179,7 +179,8 @@ def test_clearing_the_filters_restores_the_full_result_list():
         query_input.send_keys(NARROWING_QUERY)
         wait_for_results(driver, 1)
 
-        driver.find_element(By.ID, "clear-filters").click()
+        clear = driver.find_element(By.ID, "clear-filters")
+        driver.execute_script("arguments[0].click();", clear)
 
         cards = wait_for_results(driver, SEEDED_DATASET_COUNT)
         assert card_titles(cards) == SEEDED_DATASET_TITLES

@@ -67,8 +67,8 @@ def _log_in(driver, host, user):
 
 def _summary_text(driver, host):
     driver.get(f"{host}/profile/summary")
-    WebDriverWait(driver, 15).until(EC.presence_of_element_located((By.CSS_SELECTOR, "div.card-body")))
-    return driver.find_element(By.CSS_SELECTOR, "div.card-body").text
+    card = WebDriverWait(driver, 15).until(EC.presence_of_element_located((By.ID, "profile-information")))
+    return card.text
 
 
 def _edit_field_values(driver):

@@ -154,7 +154,7 @@ class DataSetRepository(BaseRepository):
 
     def count_workflows(self):
         """Published or draft workflow datasets, for the public landing page."""
-        return self.model.query.filter(self.model.type == "workflow").count()
+        return BaseDataset.query.filter(BaseDataset.type == "workflow").count()
 
     def count_published(self):
         """Published datasets of every type, for the public landing page."""
