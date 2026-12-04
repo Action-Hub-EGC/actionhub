@@ -15,6 +15,7 @@ Todas las releases de ActionHub. El formato sigue
 - Cita del dataset basada en sus autores y DOI.
 - Logo, favicon y metadatos propios de ActionHub.
 - `CHANGELOG.md` y `SECURITY.md`.
+- 716 tests y 93,43 % de cobertura; el CI y Security quedan verdes.
 
 ### Cambiado
 

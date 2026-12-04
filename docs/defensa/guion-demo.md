@@ -77,7 +77,7 @@ docker compose -f docker/docker-compose.dev.yml exec web rosemary db:seed -y
 3. Enseñar el run de `CD staging` y el smoke test.
 4. Enseñar `ghcr.io/action-hub-egc/actionhub`.
 
-> “715 tests, 93,40 % de cobertura y suelo del 90 %. Security verde. Cada push a trunk con CI verde se despliega en Render y pasa smoke; cada release publica la imagen en GHCR solo si CI y Security están verdes.”
+> “716 tests, 93,43 % de cobertura y suelo del 90 %. Security verde. Cada push a trunk con CI verde se despliega en Render y pasa smoke; cada release publica la imagen en GHCR solo si CI y Security están verdes.”
 
 ## 4:30–5:00 · Cierre
 

@@ -172,7 +172,7 @@ repositorio.
 > «Cada push ejecuta cuatro controles: Conventional Commits, Ruff y Black,
 > Pytest con cobertura y build de la imagen. La cobertura se calcula solo sobre
 > código de producción, omite los tests y tiene un suelo del 90 %. Hoy estamos en
-> 715 tests y 93,4 %.
+> 716 tests y 93,43 %.
 >
 > Security ejecuta bandit, pip-audit, Trivy sobre el repositorio y la imagen, y
 > CodeQL. Falla si aparece una vulnerabilidad alta o crítica sin justificar. Las
@@ -244,7 +244,7 @@ repositorio.
 **Pantalla:** release y README.
 
 > «ActionHub queda con una release de cierre, staging verificado, imagen en GHCR,
-> 715 tests, 93,4 % de cobertura y cero issues de M3. La documentación incluye
+> 716 tests, 93,43 % de cobertura y cero issues de M3. La documentación incluye
 > arquitectura, API, ADRs, kanban y una guía de estudio desde cero.
 >
 > El repositorio queda congelado después de la entrega. Gracias.»

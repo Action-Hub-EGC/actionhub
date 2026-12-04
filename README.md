@@ -20,7 +20,7 @@ gestiona workflows de GitHub Actions, sin dejar de soportar UVL.
 **M3 · Calidad** cerrado y publicado en [`v0.3.0-m3`](https://github.com/Action-Hub-EGC/actionhub/releases/tag/v0.3.0-m3).
 **M4 · Cierre** en preparación; la release de entrega es `v0.4.0-m4`.
 
-- 715 tests y 93,40 % de cobertura; suelo del 90 %.
+- 716 tests y 93,43 % de cobertura; suelo del 90 %.
 - 0 issues abiertas de M3.
 - Staging: <https://actionhub-staging.onrender.com>.
 - Imagen: `ghcr.io/action-hub-egc/actionhub:latest`.
