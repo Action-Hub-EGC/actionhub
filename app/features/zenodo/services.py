@@ -297,6 +297,21 @@ class ZenodoService(BaseService):
             raise Exception("Failed to get deposition")
         return response.json()
 
+    def get_deposition_or_none(self, deposition_id: int) -> dict | None:
+        """
+        Get a deposition from Zenodo, returning ``None`` when it does not exist (HTTP 404).
+
+        Any other non-200 status still raises so transient server errors are not
+        mistaken for a missing deposition.
+        """
+        deposition_url = f"{self.ZENODO_API_URL}/{deposition_id}"
+        response = requests.get(deposition_url, params=self.params, headers=self.headers)
+        if response.status_code == 404:
+            return None
+        if response.status_code != 200:
+            raise Exception("Failed to get deposition")
+        return response.json()
+
     def get_doi(self, deposition_id: int) -> str:
         """
         Get the DOI of a deposition from Zenodo.

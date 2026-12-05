@@ -212,8 +212,8 @@ class NewVersionService:
         self._require_draft(version)
         dataset = version.dataset
         previous = self._previous_published(version)
-        if previous is None or not previous.deposition_id:
-            raise VersionError("La versión anterior no tiene una deposition publicada en Zenodo.")
+        if previous is None:
+            raise VersionError("La versión anterior no está publicada.")
 
         files = version.files()
         if not files:
@@ -226,7 +226,8 @@ class NewVersionService:
 
         try:
             if not version.deposition_id:
-                version.deposition_id = self.zenodo.new_version(previous.deposition_id)
+                previous_deposition_id = self._ensure_previous_deposition(dataset, previous)
+                version.deposition_id = self.zenodo.new_version(previous_deposition_id)
                 # Stored before uploading: a retry reuses the same Zenodo draft.
                 db.session.commit()
             deposition_id = version.deposition_id
@@ -275,6 +276,48 @@ class NewVersionService:
         if deposition.get("state") == "done" and deposition.get("doi"):
             return deposition
         return None
+
+    def _ensure_previous_deposition(self, dataset: BaseDataset, previous: DatasetVersion) -> int:
+        """Return the previous version's published deposition id, bootstrapping it if missing.
+
+        Seeded datasets and workflows (or depositions lost after an ephemeral
+        fakenodo reset) exist in the database without a matching published
+        record in fakenodo. When the previous version has no matching remote
+        deposition, publish its files once so ``actions/newversion`` can build
+        the next version without altering the previous version's DOI.
+        """
+        if previous.deposition_id:
+            existing = self.zenodo.get_deposition_or_none(previous.deposition_id)
+            if self._matches_previous(dataset, previous, existing):
+                return previous.deposition_id
+
+        deposition = self.zenodo.create_new_deposition(dataset)
+        deposition_id = deposition["id"]
+        self._mirror_files(deposition_id, previous.files())
+        self.zenodo.publish_deposition(deposition_id)
+        published = self.zenodo.get_deposition(deposition_id)
+        previous.deposition_id = deposition_id
+        metadata = dataset.ds_meta_data
+        metadata.conceptrecid = metadata.conceptrecid or published.get("conceptrecid")
+        metadata.concept_doi = metadata.concept_doi or published.get("conceptdoi")
+        db.session.commit()
+        logger.info(
+            "Dataset %s: bootstrapped missing deposition %s for v%s.",
+            dataset.id,
+            deposition_id,
+            previous.number,
+        )
+        return deposition_id
+
+    @staticmethod
+    def _matches_previous(dataset: BaseDataset, previous: DatasetVersion, existing: dict | None) -> bool:
+        """Whether ``existing`` is the published remote deposition for ``previous``."""
+        if not existing or existing.get("state") != "done":
+            return False
+        if existing.get("doi") == previous.doi:
+            return True
+        conceptrecid = dataset.ds_meta_data.conceptrecid
+        return bool(conceptrecid and existing.get("conceptrecid") == conceptrecid)
 
     # ── Helpers ─────────────────────────────────────────────────────────
 

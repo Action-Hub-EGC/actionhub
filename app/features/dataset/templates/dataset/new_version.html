@@ -54,9 +54,13 @@
 <div class="alert alert-info" role="alert" id="new-version-confirmation">
     <strong>Publishing this draft will create version {{ draft.number }} with a new DOI.</strong>
     Version {{ latest.number }} and its files stay unchanged. Concept DOI:
+    {% if dataset.ds_meta_data.concept_doi %}
     <a href="{{ url_for('dataset.subdomain_index', doi=dataset.ds_meta_data.concept_doi) }}">
-        {{ dataset.ds_meta_data.concept_doi or 'not assigned' }}
+        {{ dataset.ds_meta_data.concept_doi }}
     </a>.
+    {% else %}
+    not assigned.
+    {% endif %}
 </div>
 
 <div class="row">

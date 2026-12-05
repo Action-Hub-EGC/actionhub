@@ -487,3 +487,145 @@ def test_workflow_owner_sees_the_new_version_action_and_editor(test_app, test_cl
     assert started.status_code == 200
     assert "Files in draft v2" in body
     assert "actionhub.yaml" in body
+
+
+def _seeded_uvl_dataset(owner, deposition_id=1, doi="10.1234/dataset1"):
+    """A UVL dataset seeded directly in MariaDB without a matching fakenodo deposition."""
+    meta = DSMetaData(
+        deposition_id=deposition_id,
+        title="Seeded UVL dataset",
+        description="Seeded without concept_doi or fakenodo record",
+        publication_type=PublicationType.DATA_MANAGEMENT_PLAN,
+        publication_doi=doi,
+        dataset_doi=doi,
+        tags="tag1, tag2",
+    )
+    db.session.add(meta)
+    db.session.flush()
+    dataset = DataSet(user_id=owner.id, ds_meta_data_id=meta.id)
+    db.session.add(dataset)
+    db.session.flush()
+    version = DatasetVersion(dataset_id=dataset.id, number=1, deposition_id=deposition_id, doi=doi)
+    db.session.add(version)
+    db.session.flush()
+    fm_meta = FMMetaData(uvl_filename="model.uvl", title="Model", description="", publication_type=PublicationType.NONE)
+    feature_model = FeatureModel(data_set_id=dataset.id, dataset_version_id=version.id, fm_meta_data=fm_meta)
+    feature_model.files = [Hubfile(name="model.uvl", checksum="seeded-checksum", size=len(UVL_V1))]
+    db.session.add(feature_model)
+    db.session.commit()
+
+    directory = HubfileService().version_directory(dataset, version)
+    os.makedirs(directory, exist_ok=True)
+    with open(os.path.join(directory, "model.uvl"), "wb") as handle:
+        handle.write(UVL_V1)
+    return dataset
+
+
+def test_seeded_dataset_without_concept_doi_can_open_editor_and_publish_v2(test_app, test_client, uploads, fakenodo):
+    with test_app.app_context():
+        dataset = _seeded_uvl_dataset(_owner("seeded-owner@example.com"))
+        dataset_id = dataset.id
+
+    _login(test_client, "seeded-owner@example.com")
+    started = test_client.post(
+        f"/dataset/{dataset_id}/new-version/start",
+        data={"change_note": "Add extra model"},
+        follow_redirects=True,
+    )
+    body = started.get_data(as_text=True)
+    assert started.status_code == 200
+    assert "Files in draft v2" in body
+    assert "not assigned" in body
+
+    added = test_client.post(
+        f"/dataset/{dataset_id}/new-version/files/add",
+        data={"file": (io.BytesIO(UVL_V2), "extra.uvl"), "name": "", "title": "Extra model"},
+        content_type="multipart/form-data",
+        follow_redirects=True,
+    )
+    assert added.status_code == 200
+
+    published = test_client.post(
+        f"/dataset/{dataset_id}/new-version/publish",
+        data={},
+        follow_redirects=True,
+    )
+    assert published.status_code == 200
+    assert "Version 2" in published.get_data(as_text=True)
+
+    with test_app.app_context():
+        dataset = db.session.get(BaseDataset, dataset_id)
+        first = dataset.get_version_by_number(1)
+        second = dataset.latest_published_dataset_version()
+        assert first.doi == "10.1234/dataset1"
+        assert second.number == 2
+        assert second.doi and second.doi != first.doi
+        assert dataset.ds_meta_data.concept_doi is not None
+        assert dataset.ds_meta_data.conceptrecid is not None
+        assert fakenodo.store.get(first.deposition_id)["conceptdoi"] == dataset.ds_meta_data.concept_doi
+        assert fakenodo.store.get(second.deposition_id)["conceptdoi"] == dataset.ds_meta_data.concept_doi
+        assert [file.name for file in first.files()] == ["model.uvl"]
+        assert sorted(file.name for file in second.files()) == ["extra.uvl", "model.uvl"]
+
+
+def test_seeded_dataset_does_not_collide_with_unrelated_fakenodo_deposition(test_app, test_client, uploads, fakenodo):
+    with test_app.app_context():
+        owner = _owner("seeded-collision@example.com")
+        other = published_uvl_dataset(owner)
+        other_deposition_id = other.latest_published_dataset_version().deposition_id
+        other_concept = other.ds_meta_data.concept_doi
+
+        seeded = _seeded_uvl_dataset(owner, deposition_id=other_deposition_id, doi="10.1234/dataset1")
+        service = NewVersionService()
+        draft = service.start(seeded, change_note="No collision")
+        service.add_file(draft, "extra.uvl", UVL_V2)
+        doi = service.publish(draft)
+
+        seeded = db.session.get(BaseDataset, seeded.id)
+        assert doi != other.ds_meta_data.dataset_doi
+        assert seeded.ds_meta_data.concept_doi != other_concept
+        assert seeded.get_version_by_number(1).deposition_id != other_deposition_id
+
+
+def test_seeded_workflow_without_deposition_id_can_publish_v2(test_app, test_client, uploads, fakenodo):
+    with test_app.app_context():
+        owner = _owner("seeded-wf@example.com")
+        package = SimpleNamespace(read=lambda: make_zip({"fixtures/input.txt": "x"}))
+        workflow, issues = WorkflowDatasetService().upload_package(package, owner)
+        assert issues == []
+        v1 = workflow.latest_dataset_version()
+        v1.doi = "10.1234/workflow1"
+        workflow.ds_meta_data.dataset_doi = "10.1234/workflow1"
+        workflow.validation_status = ValidationStatus.PUBLISHED
+        db.session.commit()
+
+        service = NewVersionService()
+        draft = service.start(workflow, change_note="v2 from seed")
+        service.replace_file(draft, "workflow.yml", WORKFLOW.replace("@v4", "@v5").encode())
+        service.replace_file(draft, "actionhub.yaml", MANIFEST.replace("1.0.0", "2.0.0").encode())
+        doi = service.publish(draft)
+
+        workflow = db.session.get(BaseDataset, workflow.id)
+        assert workflow.get_version_by_number(1).doi == "10.1234/workflow1"
+        assert workflow.get_version_by_number(1).deposition_id is not None
+        assert workflow.latest_published_dataset_version().doi == doi
+        assert workflow.ds_meta_data.concept_doi is not None
+
+
+def test_zenodo_server_error_during_previous_lookup_does_not_bootstrap(
+    test_app, test_client, uploads, fakenodo, monkeypatch
+):
+    with test_app.app_context():
+        dataset = _seeded_uvl_dataset(_owner("seeded-500@example.com"))
+        service = NewVersionService()
+        draft = service.start(dataset)
+        service.add_file(draft, "extra.uvl", UVL_V2)
+
+        monkeypatch.setattr(
+            "app.features.zenodo.services.requests.get",
+            lambda *args, **kwargs: SimpleNamespace(status_code=500, json=lambda: {"message": "boom"}),
+        )
+        with pytest.raises(VersionPublicationError):
+            service.publish(draft)
+
+        assert fakenodo.store.list() == []
