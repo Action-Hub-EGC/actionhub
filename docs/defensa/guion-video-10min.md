@@ -15,7 +15,7 @@ participación de todos.
 | Resolución | 1920×1080, 30 fps |
 | Audio | Micrófono cercano, sin eco; mismo nivel en todos los clips |
 | Navegador | Zoom 100–110 %, sin marcadores ni pestañas personales |
-| Datos | `rosemary db:seed`; usuario `user1@example.com` / `1234` |
+| Datos | Entrypoint siembra si la BD está vacía; usuario `user1@example.com` / `1234` |
 | Cámara | **No**; solo pantalla y voz |
 | Rótulos | Nombre y rol al inicio de cada bloque |
 | Cortes | Simples; sin transiciones llamativas |
@@ -26,10 +26,12 @@ participación de todos.
 
 ```bash
 cp .env.docker.example .env
+docker compose -f docker/docker-compose.dev.yml down -v   # datos limpios
 docker compose -f docker/docker-compose.dev.yml up -d --build
-docker compose -f docker/docker-compose.dev.yml exec web flask db upgrade
-docker compose -f docker/docker-compose.dev.yml exec web rosemary db:seed -y
 ```
+
+El entrypoint aplica migraciones y siembra si la base está vacía. **No ejecutes
+`db:seed` después**: duplicarías datos.
 
 Comprobar:
 

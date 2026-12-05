@@ -1460,7 +1460,7 @@ cp .env.docker.example .env
 docker compose -f docker/docker-compose.dev.yml up -d --build
 
 # Sembrar
-docker compose -f docker/docker-compose.dev.yml exec web rosemary db:seed -y
+docker compose -f docker/docker-compose.dev.yml exec web rosemary db:seed --reset -y
 
 # Tests
 docker compose -f docker/docker-compose.dev.yml exec web \

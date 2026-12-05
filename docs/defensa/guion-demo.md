@@ -6,9 +6,11 @@
 
 ```bash
 cp .env.docker.example .env
+docker compose -f docker/docker-compose.dev.yml down -v
 docker compose -f docker/docker-compose.dev.yml up -d --build
-docker compose -f docker/docker-compose.dev.yml exec web rosemary db:seed -y
 ```
+
+El entrypoint siembra si la base está vacía. No ejecutes `db:seed` después.
 
 - Abrir <http://localhost>.
 - Usuario: `user1@example.com` · contraseña: `1234`.

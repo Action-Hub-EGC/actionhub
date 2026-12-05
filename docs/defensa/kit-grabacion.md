@@ -46,12 +46,17 @@ Total: **9:10**. El editor puede alargar hasta 9:30 con rótulos y créditos.
 ```bash
 docker compose -f docker/docker-compose.dev.yml down -v
 docker compose -f docker/docker-compose.dev.yml up -d --build
-docker compose -f docker/docker-compose.dev.yml exec web flask db upgrade
-docker compose -f docker/docker-compose.dev.yml exec web rosemary db:seed -y
 ```
 
-Esperar a que <http://localhost> responda. No grabar mientras la app esté
-arrancando o sembrando.
+El entrypoint aplica migraciones y siembra solo si la base está vacía. **No
+ejecutes `db:seed` después**: duplicarías datos. Espera a que <http://localhost>
+responda. No grabar mientras la app esté arrancando o sembrando.
+
+Si necesitas resetear sin borrar el volumen:
+
+```bash
+docker compose -f docker/docker-compose.dev.yml exec web rosemary db:seed --reset -y
+```
 
 ### 3.2. Navegador
 

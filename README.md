@@ -18,11 +18,11 @@ Proyecto de **Evolución y Gestión de la Configuración (EGC) 2026/2027**, Grup
 
 ```bash
 cp .env.docker.example .env
+docker compose -f docker/docker-compose.dev.yml down -v   # solo si quieres datos limpios
 docker compose -f docker/docker-compose.dev.yml up -d --build
-docker compose -f docker/docker-compose.dev.yml exec web rosemary db:seed -y
 ```
 
-Abre <http://localhost>. Usuario: `user1@example.com` · contraseña: `1234`.
+El entrypoint aplica migraciones y siembra solo si la base está vacía. **No ejecutes `db:seed` después**: duplicarías datos. Abre <http://localhost>. Usuario: `user1@example.com` · contraseña: `1234`.
 
 | Paso | URL | Qué enseña |
 | --- | --- | --- |
@@ -155,12 +155,14 @@ docker compose -f docker/docker-compose.dev.yml exec web \
 docker compose -f docker/docker-compose.dev.yml exec web ruff check app rosemary fakenodo
 docker compose -f docker/docker-compose.dev.yml exec web black --check app rosemary fakenodo
 
-# Migraciones y datos de ejemplo
+# Migraciones
 docker compose -f docker/docker-compose.dev.yml exec web flask db upgrade
-docker compose -f docker/docker-compose.dev.yml exec web rosemary db:seed -y
+
+# Reset + seed (destructivo: borra la base y vuelve a sembrar)
+docker compose -f docker/docker-compose.dev.yml exec web rosemary db:seed --reset -y
 ```
 
-`rosemary db:seed` crea dos usuarios (`user1@example.com` y `user2@example.com`, contraseña `1234`), cuatro datasets UVL y seis workflows con notas A–F. Ver [datos de ejemplo](docs/dominio/workflow-package.md#datos-de-ejemplo).
+`rosemary db:seed --reset` crea dos usuarios (`user1@example.com` y `user2@example.com`, contraseña `1234`), cuatro datasets UVL y seis workflows con notas A–F. Ver [datos de ejemplo](docs/dominio/workflow-package.md#datos-de-ejemplo).
 
 ## Staging
 
