@@ -3,65 +3,121 @@
 [![CI pipeline](https://github.com/Action-Hub-EGC/actionhub/actions/workflows/CI_pipeline.yml/badge.svg)](https://github.com/Action-Hub-EGC/actionhub/actions/workflows/CI_pipeline.yml)
 [![Security](https://github.com/Action-Hub-EGC/actionhub/actions/workflows/CI_security.yml/badge.svg)](https://github.com/Action-Hub-EGC/actionhub/actions/workflows/CI_security.yml)
 [![Release](https://img.shields.io/github/v/release/Action-Hub-EGC/actionhub)](https://github.com/Action-Hub-EGC/actionhub/releases)
-[![License](https://img.shields.io/badge/docs-CC%20BY%204.0-lightgrey)](https://creativecommons.org/licenses/by/4.0/)
+[![Tests](https://img.shields.io/badge/tests-716%20passed-brightgreen)](#calidad)
+[![Coverage](https://img.shields.io/badge/coverage-93.43%25-green)](#calidad)
+[![Python](https://img.shields.io/badge/python-3.13-blue)](https://www.python.org/)
+[![Docker](https://img.shields.io/badge/docker-compose-2496ED?logo=docker&logoColor=white)](https://docs.docker.com/compose/)
 
-ActionHub es un registro abierto de workflows de GitHub Actions. Cada workflow se
-publica como un paquete versionado, se valida automáticamente y recibe una
-calificación de seguridad de A a F antes de descargarlo. Cada versión conserva
-sus archivos y su DOI; el Concept DOI enlaza siempre a la última publicada.
+**Registro abierto de workflows de GitHub Actions: paquetes versionados, DOI y calificación de seguridad A–F.**
 
-Proyecto de **Evolución y Gestión de la Configuración (EGC) 2026/2027**, Grupo 1,
-Universidad de Sevilla. Es un fork de [UVLHub](https://github.com/EGCETSII/uvlhub)
-adaptado a un dominio distinto: en lugar de modelos de características UVL,
-gestiona workflows de GitHub Actions, sin dejar de soportar UVL.
+ActionHub convierte un workflow suelto en una publicación reproducible: lo empaqueta, lo valida, le asigna un DOI y muestra su calidad antes de que alguien lo descargue.
+
+Proyecto de **Evolución y Gestión de la Configuración (EGC) 2026/2027**, Grupo 1, Universidad de Sevilla. Fork de [UVLHub](https://github.com/EGCETSII/uvlhub) adaptado a workflows de GitHub Actions, sin dejar de soportar UVL.
+
+## Demo rápida
+
+```bash
+cp .env.docker.example .env
+docker compose -f docker/docker-compose.dev.yml up -d --build
+docker compose -f docker/docker-compose.dev.yml exec web rosemary db:seed -y
+```
+
+Abre <http://localhost>. Usuario: `user1@example.com` · contraseña: `1234`.
+
+| Paso | URL | Qué enseña |
+| --- | --- | --- |
+| 1 | `/` | Portada, estado y últimas publicaciones |
+| 2 | `/explore` | Búsqueda y filtros por tipo, nota, autor, tags, trigger y runner |
+| 3 | `/doi/10.1234/workflow1/` | Workflow `secure-node-ci`, nota **A** |
+| 4 | `/doi/10.1234/workflow6/` | Workflow `pr-preview-deploy`, nota **F** y aviso |
+| 5 | `/doi/10.1234/dataset1/` | Versiones, DOI, historial y descarga |
+| 6 | `/profile/summary` | Métricas del propietario |
+| 7 | `/api/v1/datasets/1/stats` | API de totales y serie mensual |
+| 8 | `/health` | Commit desplegado y estado de la base de datos |
+
+**Para grabar el vídeo:** guion y kit en [`docs/defensa/guion-video-10min.md`](docs/defensa/guion-video-10min.md) y [`docs/defensa/kit-grabacion.md`](docs/defensa/kit-grabacion.md).
 
 ## Estado
 
-**M4 · Cierre** cerrado y publicado en [`v0.4.0-m4`](https://github.com/Action-Hub-EGC/actionhub/releases/tag/v0.4.0-m4)
-el 4 de diciembre de 2026. M3 quedó cerrado en
-[`v0.3.0-m3`](https://github.com/Action-Hub-EGC/actionhub/releases/tag/v0.3.0-m3).
+| Elemento | Valor |
+| --- | --- |
+| Release de cierre | [`v0.4.0-m4`](https://github.com/Action-Hub-EGC/actionhub/releases/tag/v0.4.0-m4) |
+| Release de calidad | [`v0.3.0-m3`](https://github.com/Action-Hub-EGC/actionhub/releases/tag/v0.3.0-m3) |
+| Staging | <https://actionhub-staging.onrender.com> |
+| Imagen | `ghcr.io/action-hub-egc/actionhub:v0.4.0-m4` y `:latest` |
+| Calidad | **716 tests**, **93,43 %** de cobertura, suelo del 90 % |
+| Issues M3 | **0 abiertas** |
+| Entrega | **11/12/2026, 15:00** |
+| Defensa | **16/12/2026, 12:50**, aula **A4.33**, tutor **DRO** |
 
-- 716 tests y 93,43 % de cobertura; suelo del 90 %.
-- 0 issues abiertas de M3.
-- Staging: <https://actionhub-staging.onrender.com> (`/health` verificado y smoke correcto).
-- Imagen: `ghcr.io/action-hub-egc/actionhub:v0.4.0-m4` y `:latest`.
-- Entrega oficial: **11/12/2026, 15:00**.
-- Defensa: **16/12/2026, 12:50, aula A4.33, tutor DRO**.
+## Qué hace
 
-## Enlaces
+- **Empaqueta.** Un ZIP con `actionhub.yaml`, `workflow.yml`, `README.md` y `LICENSE`.
+- **Valida.** L1 sintáctica, L2 de esquema y L4 de seguridad A–F antes de publicar.
+- **Versiona.** Cada versión conserva sus archivos y su DOI; el Concept DOI apunta a la última.
+- **Descubre.** Explorador con filtros y URL compartible.
+- **Comparte.** Badge SVG, cita, métricas y API.
+- **Demuestra.** CI, Security, cobertura, staging, smoke test y GHCR.
 
-### Producto y documentación
+## Arquitectura en 20 segundos
 
-- [Arquitectura](docs/arquitectura.md)
-- [API](docs/api.md)
-- [Documentación completa](docs/README.md)
-- [Tipos de dataset](docs/dominio/dataset-types.md)
-- [Paquete de workflow](docs/dominio/workflow-package.md)
-- [Versionado y Concept DOI](docs/dominio/versioning-design.md)
-- [Seguridad](docs/seguridad.md)
-- [ADRs](docs/adr/README.md)
-- [Kanban](docs/kanban/README.md) · [catálogo de issues](docs/kanban/catalogo.md)
+```mermaid
+flowchart LR
+    U[Usuario] --> N[nginx / Render]
+    N --> F[Flask ActionHub]
+    F --> DB[(MariaDB)]
+    F --> FS[(uploads/)]
+    F --> Z[fakenodo]
+    C[GitHub Actions] -->|CI / CD| F
+    C -->|release| H[GHCR]
+```
 
-### Entrega y defensa
+Monolito modular Flask con features auto-registradas. `BaseDataset` comparte catálogo, autores, DOI, métricas y versiones entre UVL y workflow. `DatasetVersion` guarda el DOI y los archivos de cada publicación. fakenodo simula Zenodo en desarrollo y CI.
 
-- [Checklist oficial](docs/defensa/checklist-entrega-oficial.md)
-- [Guía de estudio desde cero](docs/defensa/guia-estudio-actionhub.md)
-- [Guion de vídeo de 10 minutos](docs/defensa/guion-video-10min.md)
-- [Guion de demo de 5 minutos](docs/defensa/guion-demo.md)
-- [Cambio en vivo](docs/defensa/cambio-en-vivo.md)
-- [Banco de preguntas](docs/defensa/banco-preguntas.md)
-- [Presentación de defensa](docs/defensa/Defensa_ActionHub_M3.pptx)
-- [Release de cierre M4](https://github.com/Action-Hub-EGC/actionhub/releases/tag/v0.4.0-m4)
+Detalle completo: [`docs/arquitectura.md`](docs/arquitectura.md).
 
-### Infraestructura
+## Work items
 
-- [Despliegue a staging](docs/deployment/staging.md)
-- [Publicación de la imagen](docs/deployment/registry.md)
-- [fakenodo](fakenodo/README.md)
-- [Tablero del proyecto](https://github.com/orgs/Action-Hub-EGC/projects/1)
-- [Issues](https://github.com/Action-Hub-EGC/actionhub/issues)
+| WI | Qué se construyó | Dónde verlo |
+| --- | --- | --- |
+| **newdataset** | `WorkflowDataset`, paquete ZIP, L1/L2/L4, ficha | `/workflow/upload`, `/doi/10.1234/workflow1/` |
+| **fakenodo** | Zenodo simulado con depositions, DOI y versiones | `fakenodo/` |
+| **196** | Versionado mayor y nueva versión desde la web | `/doi/10.1234/dataset1/` |
+| **197** | Historial, aviso de versión antigua y descarga exacta | Ficha → historial |
+| **194** | Explorador con facetas y URL compartible | `/explore` |
+| **213** | Badge SVG y caja Markdown/HTML | `/doi/10.1234/workflow1/badge.svg` |
+| **192** | Panel de métricas personales | `/profile/summary` |
+| **214** | Contador único y API de stats | `/api/v1/datasets/1/stats` |
 
-## Arranque rápido
+## Calidad
+
+| Control | Qué comprueba |
+| --- | --- |
+| `CI pipeline` | Conventional Commits, Ruff, Black, Pytest, cobertura, fakenodo y build |
+| `Security` | bandit, pip-audit, Trivy repositorio/imagen y CodeQL |
+| `E2E (Selenium)` | Navegador real, semanal/manual |
+| `Load (Locust)` | Carga del explorador, semanal/manual |
+| `CD staging` | CI del mismo SHA, Render, `/health` y smoke |
+| `Publish image` | Gate CI + Security y push a GHCR |
+
+La cobertura se calcula solo sobre `app` y `fakenodo`, omite tests y tiene suelo del **90 %**.
+
+## Documentación
+
+| Documento | Para qué |
+| --- | --- |
+| [Arquitectura](docs/arquitectura.md) | Capas, features, datos, flujos y decisiones |
+| [API](docs/api.md) | Endpoints, ejemplos y errores |
+| [Documentación completa](docs/README.md) | Índice único |
+| [ADRs](docs/adr/README.md) | 10 decisiones con alternativas y consecuencias |
+| [Kanban](docs/kanban/README.md) | EGCFlow, tablero y catálogo de 80 issues |
+| [Guía de estudio](docs/defensa/guia-estudio-actionhub.md) | De cero a defender el proyecto |
+| [Guion de vídeo](docs/defensa/guion-video-10min.md) | 10 minutos, pantalla + voz |
+| [Kit de grabación](docs/defensa/kit-grabacion.md) | Clips, OBS, montaje y checklist |
+| [Checklist oficial](docs/defensa/checklist-entrega-oficial.md) | Entrega, formulario y defensa |
+| [Banco de preguntas](docs/defensa/banco-preguntas.md) | 65 preguntas y respuestas |
+
+## Arranque
 
 Requisitos: Docker Desktop con Docker Compose.
 
@@ -70,23 +126,16 @@ cp .env.docker.example .env
 docker compose -f docker/docker-compose.dev.yml up --build
 ```
 
-En Windows (PowerShell):
+En Windows:
 
 ```powershell
 Copy-Item .env.docker.example .env
 docker compose -f docker/docker-compose.dev.yml up --build
 ```
 
-Abre [http://localhost](http://localhost). La primera vez, el entrypoint aplica
-las migraciones y siembra la base de datos; puede tardar varios minutos.
+La primera vez, el entrypoint aplica migraciones y siembra datos. Puede tardar varios minutos.
 
-Para arrancar sin reconstruir:
-
-```bash
-docker compose -f docker/docker-compose.dev.yml up
-```
-
-## Comandos útiles
+### Comandos útiles
 
 ```bash
 # Logs
@@ -111,31 +160,24 @@ docker compose -f docker/docker-compose.dev.yml exec web flask db upgrade
 docker compose -f docker/docker-compose.dev.yml exec web rosemary db:seed -y
 ```
 
-`rosemary db:seed` crea dos usuarios (`user1@example.com` y
-`user2@example.com`, contraseña `1234`), cuatro datasets UVL y seis workflows de
-ejemplo con notas de seguridad de la A a la F. Ver
-[datos de ejemplo](docs/dominio/workflow-package.md#datos-de-ejemplo).
+`rosemary db:seed` crea dos usuarios (`user1@example.com` y `user2@example.com`, contraseña `1234`), cuatro datasets UVL y seis workflows con notas A–F. Ver [datos de ejemplo](docs/dominio/workflow-package.md#datos-de-ejemplo).
 
 ## Staging
 
-Entorno desplegado desde `trunk` en Render:
-<https://actionhub-staging.onrender.com> (fakenodo:
-<https://actionhub-fakenodo-staging.onrender.com>).
+Entorno desplegado desde `trunk` en Render: <https://actionhub-staging.onrender.com>.
+fakenodo: <https://actionhub-fakenodo-staging.onrender.com>.
 
-Cada push a `trunk` con el CI en verde se despliega y pasa un smoke test
-([`CD_staging.yml`](.github/workflows/CD_staging.yml)). La guía de
-[despliegue a staging](docs/deployment/staging.md) explica cómo montarlo, qué
-variables hacen falta y cómo lanzar el smoke a mano.
+Cada push a `trunk` con CI verde se despliega y pasa smoke test. Guía: [despliegue a staging](docs/deployment/staging.md).
 
 ## Estructura
 
 ```text
 app/            aplicación Flask
-fakenodo/       servicio que simula la API de Zenodo en desarrollo
-rosemary/       CLI de generación de features
+fakenodo/       Zenodo simulado para desarrollo
+rosemary/       CLI de features, seeders y tests
 docker/         compose, imágenes y entrypoints
 migrations/     migraciones de Alembic
-scripts/        espera de base de datos, smoke test y utilidades
+scripts/        espera de BD, smoke test y utilidades
 tests/          pruebas transversales
 docs/           documentación del equipo
 .github/        CI, CD y plantillas de issues
@@ -143,30 +185,14 @@ docs/           documentación del equipo
 
 ## Ramas
 
-Se usa **EGCFlow**:
+EGCFlow:
 
-- `main`: releases. Solo recibe merges desde `trunk` mediante tag.
-- `trunk`: integración. Aquí se fusionan las ramas de tarea.
-- `feature/<issue>-<slug>`: una tarea, vida máxima de tres días.
-- `hotfix/<slug>`: corrección urgente sobre `main`.
+- `main`: releases.
+- `trunk`: integración.
+- `feature/<issue>-<slug>`: una tarea, máximo tres días.
+- `hotfix/<slug>`: corrección urgente.
 
-No se crean ramas por persona. Las ramas se actualizan a diario sobre `trunk` y
-se eliminan al fusionarse. **No se usan pull requests**: la revisión se registra
-en la issue y la integración es directa tras el CI verde. Los detalles están en
-[CONTRIBUTING.md](CONTRIBUTING.md).
-
-## Work items
-
-| WI | Issue | Dificultad |
-| --- | --- | --- |
-| newdataset | [#178](https://github.com/EGCETSII/uvlhub/issues/178) | Común |
-| fakenodo | [#177](https://github.com/EGCETSII/uvlhub/issues/177) | Común |
-| Versionado mayor | [#196](https://github.com/EGCETSII/uvlhub/issues/196) | Alta |
-| Historial de versiones | [#197](https://github.com/EGCETSII/uvlhub/issues/197) | Alta |
-| Búsqueda avanzada | [#194](https://github.com/EGCETSII/uvlhub/issues/194) | Media |
-| Badge embebible | [#213](https://github.com/EGCETSII/uvlhub/issues/213) | Media |
-| Panel de métricas | [#192](https://github.com/EGCETSII/uvlhub/issues/192) | Baja |
-| Contador de descargas | [#214](https://github.com/EGCETSII/uvlhub/issues/214) | Baja |
+Sin pull requests: la revisión se registra en la issue y el merge es `--ff-only` tras el CI verde. Detalles en [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Equipo
 
@@ -181,6 +207,4 @@ en la issue y la integración es directa tras el CI verde. Los detalles están e
 
 ## Licencia
 
-El código hereda la licencia del proyecto original UVLHub. La documentación
-propia del equipo se publica bajo
-[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+El código hereda la licencia de UVLHub. La documentación propia se publica bajo [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).

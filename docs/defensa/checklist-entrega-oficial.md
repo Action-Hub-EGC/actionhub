@@ -65,7 +65,7 @@ Fuentes:
 - [ ] Se ven las funcionalidades principales: explorador, ficha, workflow,
       validación, versionado, DOI, badge, métricas, API, CI/CD y tablero.
 - [ ] Se explica la dinámica EGCFlow: ramas, issues, revisión y merge.
-- [ ] Todos los miembros aparecen y hablan.
+- [ ] Todos los miembros participan con su voz y un rótulo con nombre/rol; no se exige cámara.
 - [ ] Duración menor o igual a 10:00.
 - [ ] Vídeo subido a una URL accesible para el profesorado.
 - [ ] Enlace comprobado en una ventana privada.

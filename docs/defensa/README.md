@@ -7,7 +7,8 @@ Material completo para la entrega del 11/12/2026 y la defensa del 16/12/2026.
 | Documento | Para qué |
 | --- | --- |
 | [Checklist oficial](checklist-entrega-oficial.md) | Fechas, formulario, vídeo, congelación y hoja |
-| [Guion de vídeo de 10 minutos](guion-video-10min.md) | Grabación con los seis miembros |
+| [Guion de vídeo de 10 minutos](guion-video-10min.md) | Grabación con los seis miembros, solo pantalla + voz |
+| [Kit de grabación](kit-grabacion.md) | Clips, OBS, montaje, nombres de archivo y checklist |
 | [Guion de demo de 5 minutos](guion-demo.md) | Defensa presencial |
 | [Cambio en vivo](cambio-en-vivo.md) | Runbook de 10 minutos |
 | [Banco de preguntas](banco-preguntas.md) | 65 preguntas y respuestas |
@@ -48,9 +49,10 @@ producto, versionado, calidad, despliegue y cierre.
 1. Leer la guía de estudio.
 2. Ensayar la demo de 5 minutos con cronómetro.
 3. Ensayar el cambio en vivo con cronómetro.
-4. Grabar el vídeo de 10 minutos.
-5. Simulacro de preguntas.
-6. Repasar el plan B.
+4. Grabar los clips del vídeo con el kit de grabación.
+5. Montar y revisar el vídeo.
+6. Simulacro de preguntas.
+7. Repasar el plan B.
 
 ## 6. Plan B
 

@@ -57,7 +57,8 @@ aquí, es que falta: añádelo.
 | [Índice de defensa](defensa/README.md) | Todo el material de M5 |
 | [Guía de estudio](defensa/guia-estudio-actionhub.md) | Estudio desde cero |
 | [Guion de demo](defensa/guion-demo.md) | 5 minutos |
-| [Guion de vídeo](defensa/guion-video-10min.md) | 10 minutos con los seis |
+| [Guion de vídeo](defensa/guion-video-10min.md) | 10 minutos con los seis, pantalla + voz |
+| [Kit de grabación](defensa/kit-grabacion.md) | Clips, OBS, montaje y checklist |
 | [Cambio en vivo](defensa/cambio-en-vivo.md) | Runbook de 10 minutos |
 | [Banco de preguntas](defensa/banco-preguntas.md) | 65 preguntas y respuestas |
 | [Checklist oficial](defensa/checklist-entrega-oficial.md) | Fechas, formulario y hoja |
