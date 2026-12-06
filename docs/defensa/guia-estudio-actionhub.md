@@ -2,7 +2,7 @@
 
 **De cero a poder defender el proyecto sin haberlo escrito.**
 
-ActionHub · EGC 2026/2027 · Grupo 1 · Universidad de Sevilla
+ActionHub · EGC 2026/2027 · Equipo ActionHub · Universidad de Sevilla
 
 ---
 

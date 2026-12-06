@@ -1,6 +1,6 @@
 # Kit de grabación · vídeo de entrega
 
-**ActionHub · EGC 2026/2027 · Grupo 1**
+**ActionHub · EGC 2026/2027 · Equipo ActionHub**
 
 Vídeo de **9:10–9:30**, solo **pantalla + voz**, sin cámara. Todos participan con
 su voz y un rótulo con nombre y rol. La guía oficial no exige cámara: exige que

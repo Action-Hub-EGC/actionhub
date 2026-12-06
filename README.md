@@ -12,7 +12,7 @@
 
 ActionHub convierte un workflow suelto en una publicación reproducible: lo empaqueta, lo valida, le asigna un DOI y muestra su calidad antes de que alguien lo descargue.
 
-Proyecto de **Evolución y Gestión de la Configuración (EGC) 2026/2027**, Grupo 1, Universidad de Sevilla. Fork de [UVLHub](https://github.com/EGCETSII/uvlhub) adaptado a workflows de GitHub Actions, sin dejar de soportar UVL.
+Proyecto de **Evolución y Gestión de la Configuración (EGC) 2026/2027**, Equipo ActionHub, Universidad de Sevilla. Fork de [UVLHub](https://github.com/EGCETSII/uvlhub) adaptado a workflows de GitHub Actions, sin dejar de soportar UVL.
 
 ## Demo rápida
 

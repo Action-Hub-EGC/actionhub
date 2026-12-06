@@ -1,6 +1,6 @@
 # Checklist oficial de entrega y defensa
 
-**ActionHub · EGC 2026/2027 · Grupo 1**
+**ActionHub · EGC 2026/2027 · Equipo ActionHub**
 
 Este documento resume las reglas publicadas por la asignatura y las convierte en
 una lista accionable. No sustituye a la web oficial: si hay contradicción, manda
