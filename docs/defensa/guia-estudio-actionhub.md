@@ -91,7 +91,7 @@ versión citable. ActionHub los convierte en **publicaciones**:
 | Staging | <https://actionhub-staging.onrender.com> |
 | Imagen | `ghcr.io/action-hub-egc/actionhub` |
 
-M4 añade la documentación y la release de cierre `v0.4.0-m4`. M5 es la defensa.
+M4 añade la documentación y la release de cierre `v0.4.1-m4`. M5 es la defensa.
 
 ## 1.6. Lo que **no** es ActionHub
 
@@ -1535,7 +1535,7 @@ docker compose -f docker/docker-compose.dev.yml down -v
 | CD staging | run `46695560091` |
 | GHCR | run `46696872602` |
 | Acta M3 | `docs/diario/ACTA-2026-12.md` |
-| Release M4 | `v0.4.0-m4` |
+| Release M4 | `v0.4.1-m4` |
 | Defensa | 16/12/2026, A4.33 |
 
 > Esta guía se actualiza con cada release. Si algo no coincide con el

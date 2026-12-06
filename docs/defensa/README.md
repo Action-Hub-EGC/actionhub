@@ -30,7 +30,7 @@ Material completo para la entrega del 11/12/2026 y la defensa del 16/12/2026.
 - La presentación incluye notas del ponente en cada diapositiva.
 
 La presentación se grabó para M3. Antes de la defensa hay que actualizarla con
-la release `v0.4.0-m4` y los números finales. El contenido sigue siendo válido:
+la release `v0.4.1-m4` y los números finales. El contenido sigue siendo válido:
 producto, versionado, calidad, despliegue y cierre.
 
 ## 4. Reparto
@@ -65,7 +65,7 @@ producto, versionado, calidad, despliegue y cierre.
 ## 7. Criterio de cierre
 
 - Documentación revisada.
-- Release `v0.4.0-m4` publicada.
+- Release `v0.4.1-m4` publicada.
 - Vídeo entregado antes del 11/12 a las 15:00.
 - Repositorio congelado.
 - Defensa ensayada.

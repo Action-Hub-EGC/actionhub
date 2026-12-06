@@ -218,7 +218,7 @@ región exacta y guardar MP4.
 1. `docs/arquitectura.md` en GitHub, diagrama.
 2. Run `CD staging`.
 3. `/health`.
-4. Release `v0.4.0-m4`.
+4. Release `v0.4.1-m4`.
 5. Paquete GHCR.
 
 **Acciones:**
@@ -289,7 +289,7 @@ ya sabes qué ha dicho el resto y puedes cerrar con los números reales.
 2. Tablero: `https://github.com/orgs/Action-Hub-EGC/projects/1`.
 3. Issue #76 o #77 con revisión/comentario.
 4. Commits de `main` con `(#issue)`.
-5. Release `v0.4.0-m4`.
+5. Release `v0.4.1-m4`.
 6. README.
 
 **Tu frase de cierre:**

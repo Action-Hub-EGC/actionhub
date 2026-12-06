@@ -4,6 +4,17 @@ Todas las releases de ActionHub. El formato sigue
 [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y el versionado
 `MAJOR.MINOR.PATCH-hito`.
 
+## [0.4.1-m4] — 2026-12-05 · Fix de versionado sobre seeds
+
+### Corregido
+
+- `BuildError` en el editor de nueva versión cuando el Concept DOI aún no está
+  asignado.
+- La publicación de una nueva versión sobre un dataset o workflow sembrado
+  registra automáticamente en fakenodo la deposition que falta, conserva el DOI
+  de la versión 1 y asigna el Concept DOI compartido.
+- Tests de regresión en `test_new_version.py`.
+
 ## [0.4.0-m4] — 2026-12-04 · Cierre
 
 ### Añadido

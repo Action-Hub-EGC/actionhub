@@ -41,10 +41,10 @@ El entrypoint aplica migraciones y siembra solo si la base está vacía. **No ej
 
 | Elemento | Valor |
 | --- | --- |
-| Release de cierre | [`v0.4.0-m4`](https://github.com/Action-Hub-EGC/actionhub/releases/tag/v0.4.0-m4) |
+| Release de cierre | [`v0.4.1-m4`](https://github.com/Action-Hub-EGC/actionhub/releases/tag/v0.4.1-m4) |
 | Release de calidad | [`v0.3.0-m3`](https://github.com/Action-Hub-EGC/actionhub/releases/tag/v0.3.0-m3) |
 | Staging | <https://actionhub-staging.onrender.com> |
-| Imagen | `ghcr.io/action-hub-egc/actionhub:v0.4.0-m4` y `:latest` |
+| Imagen | `ghcr.io/action-hub-egc/actionhub:v0.4.1-m4` y `:latest` |
 | Calidad | **716 tests**, **93,43 %** de cobertura, suelo del 90 % |
 | Issues M3 | **0 abiertas** |
 | Entrega | **11/12/2026, 15:00** |

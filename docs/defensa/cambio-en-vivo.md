@@ -14,7 +14,7 @@ No se toca la release de entrega. El cambio de defensa:
 - se prueba en local;
 - se integra en `trunk` con `--ff-only`;
 - se despliega en staging;
-- **no** se etiqueta ni se mueve `v0.4.0-m4`.
+- **no** se etiqueta ni se mueve `v0.4.1-m4`.
 
 Si el tutor pide que el cambio quede en `main`, se hace después de la defensa y
 se documenta. La release entregada no se mueve.

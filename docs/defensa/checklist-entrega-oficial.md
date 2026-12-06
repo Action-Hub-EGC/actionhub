@@ -32,7 +32,7 @@ Fuentes:
 ### 2.1. Repositorio
 
 - [ ] `main` y `trunk` apuntan al mismo commit de cierre.
-- [ ] La release `v0.4.0-m4` está publicada.
+- [ ] La release `v0.4.1-m4` está publicada.
 - [ ] CI y Security del commit de cierre están en verde.
 - [ ] CD staging está en verde y `/health` devuelve ese commit.
 - [ ] La imagen GHCR está publicada y es accesible (pública o con login).
@@ -85,7 +85,7 @@ Fuentes:
 
 ### 2.5. Congelación
 
-- [ ] Tag `v0.4.0-m4` creado.
+- [ ] Tag `v0.4.1-m4` creado.
 - [ ] Release publicada.
 - [ ] Rama de cierre fusionada en `trunk` y `main`.
 - [ ] No quedan ramas de tarea abiertas con cambios sin integrar.

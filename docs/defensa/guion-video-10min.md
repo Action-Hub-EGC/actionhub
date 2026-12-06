@@ -202,7 +202,7 @@ la grabación.
 1. Diagrama de arquitectura.
 2. Run `CD staging`: jobs y smoke.
 3. `/health`: commit y `db: ok`.
-4. Release `v0.4.0-m4`.
+4. Release `v0.4.1-m4`.
 5. Paquete GHCR.
 
 **Cierre:**

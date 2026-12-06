@@ -92,4 +92,4 @@ aquí, es que falta: añádelo.
 | Acta M4 | Cerrada en `ACTA-2026-12` |
 
 La documentación se revisa antes de cada release. La release de cierre es
-[`v0.4.0-m4`](https://github.com/Action-Hub-EGC/actionhub/releases/tag/v0.4.0-m4).
+[`v0.4.1-m4`](https://github.com/Action-Hub-EGC/actionhub/releases/tag/v0.4.1-m4).

@@ -104,7 +104,7 @@ A 3 de diciembre de 2026:
 | Issues M5 abiertas | 1 (#77) |
 
 El hito M3 se cierra con la release `v0.3.0-m3`. M4 se cierra con la release
-`v0.4.0-m4` y M5 con la defensa del 16/12/2026.
+`v0.4.1-m4` y M5 con la defensa del 16/12/2026.
 
 ## 9. Cómo leer una tarjeta
 

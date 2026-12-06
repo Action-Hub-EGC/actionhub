@@ -20,7 +20,7 @@ Responsable: `@Alexr-z`. Apoyo: `@GBK4935`. Issue: [#76](https://github.com/Acti
 - [x] Primera ejecución de `E2E (Selenium)` revisada: run `47317887499`, 48 tests y 1 skip.
 - [x] Primera ejecución de `Load (Locust)` revisada: run `47220758683`.
 - [x] Revisión interna de la documentación completada; pendiente la firma del equipo.
-- [x] Release `v0.4.0-m4` creada y verificada.
+- [x] Release `v0.4.1-m4` creada y verificada.
 - [ ] GHCR público o servidor autenticado (el token local no tiene `read:packages`).
 
 ## M5 · Defensa — 16/12/2026
@@ -35,7 +35,7 @@ Responsable: `@GBK4935`. Apoyo: `@Alexr-z`. Issue: [#77](https://github.com/Acti
 - [ ] Reparto de turnos confirmado por los seis.
 - [ ] Datos sembrados y entorno local probados en cada portátil.
 - [ ] Vídeo grabado, editado y subido.
-- [ ] Presentación actualizada a `v0.4.0-m4`.
+- [ ] Presentación actualizada a `v0.4.1-m4`.
 - [ ] Ensayo completo con cronómetro.
 - [ ] Plan B probado sin Docker/red.
 - [ ] Hoja de evaluación impresa y firmada.
@@ -47,7 +47,7 @@ Responsable: `@GBK4935`. Apoyo: `@Alexr-z`. Issue: [#77](https://github.com/Acti
 | --- | --- |
 | 3–5 dic | Cerrar documentación, ADRs, API, kanban y guía |
 | 5–6 dic | Revisión cruzada y correcciones |
-| 7 dic | Release `v0.4.0-m4` y verificación |
+| 7 dic | Release `v0.4.1-m4` y verificación |
 | 8–10 dic | Grabar vídeo, montar y subir |
 | 10 dic | Ensayo de demo y cambio en vivo |
 | 11 dic | Enviar formulario antes de las 15:00 |
