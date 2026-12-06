@@ -136,7 +136,8 @@ región exacta y guardar MP4.
 1. `/doi/10.1234/dataset1/`.
 2. Editor de nueva versión.
 3. Ficha con v2.
-4. DOI de v1.
+4. Registro de fakenodo (enlace **Zenodo record**).
+5. DOI de v1.
 
 **Acciones:**
 
@@ -145,11 +146,12 @@ región exacta y guardar MP4.
 3. Añadir un `.uvl` pequeño.
 4. **Publish and create DOI**.
 5. Enseñar v2, badge **Latest version** e historial.
-6. Abrir v1 y enseñar el aviso.
-7. Descargar v1.
+6. Abrir el enlace **Zenodo record** y enseñar fakenodo con la deposition y el DOI.
+7. Abrir v1 y enseñar el aviso.
+8. Descargar v1.
 
 **Voz:**
-> «Cada versión publicada tiene su propio DOI y sus archivos. La versión anterior no se toca. El propietario abre un borrador, añade o reemplaza archivos y publica. Al publicar se crea una deposition nueva en fakenodo, se espejan los archivos y se guarda el DOI. El Concept DOI sigue apuntando a la última versión. Si abres una versión antigua, la ficha te avisa y te enlaza a la última.»
+> «Cada versión publicada tiene su propio DOI y sus archivos. La versión anterior no se toca. El propietario abre un borrador, añade o reemplaza archivos y publica. Al publicar se crea una deposition nueva en fakenodo, se espejan los archivos y se guarda el DOI. Este enlace abre fakenodo, el Zenodo simulado que usamos en desarrollo y CI. El Concept DOI sigue apuntando a la última versión. Si abres una versión antigua, la ficha te avisa y te enlaza a la última.»
 
 **Cierre:**
 > «Lo más difícil fue que una versión publicada fuera realmente inmutable.»

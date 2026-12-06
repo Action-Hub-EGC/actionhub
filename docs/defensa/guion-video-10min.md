@@ -121,7 +121,8 @@ la grabación.
 > «Cada versión publicada tiene su propio DOI y sus archivos. La versión anterior
 > no se toca. El propietario abre un borrador, añade o reemplaza archivos y
 > publica. Al publicar se crea una deposition nueva en fakenodo, se espejan los
-> archivos y se guarda el DOI. El Concept DOI sigue apuntando a la última versión.
+> archivos y se guarda el DOI. Este enlace abre fakenodo, el Zenodo simulado que
+> usamos en desarrollo y CI. El Concept DOI sigue apuntando a la última versión.
 > Si abres una versión antigua, la ficha te avisa y te enlaza a la última.»
 
 **Acciones:**
@@ -131,8 +132,9 @@ la grabación.
 3. Añadir un `.uvl` pequeño.
 4. **Publish and create DOI**.
 5. Enseñar v2, badge **Latest version** e historial.
-6. Abrir v1 y enseñar el aviso.
-7. Descargar v1.
+6. Abrir el enlace **Zenodo record** y enseñar fakenodo con la deposition y el DOI.
+7. Abrir v1 y enseñar el aviso.
+8. Descargar v1.
 
 **Cierre:**
 > «Lo más difícil fue que una versión publicada fuera realmente inmutable.»
