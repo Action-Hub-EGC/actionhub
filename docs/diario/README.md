@@ -65,6 +65,8 @@ decisiones registradas. El equipo no rellena actas de reuniones que no hayan
 ocurrido; cuando una decisión se toma en GitHub, se registra la fecha y la
 evidencia.
 
+**Cronología detallada:** [CRONOLOGIA-ACTIVIDAD.md](CRONOLOGIA-ACTIVIDAD.md). Reconstruida con issues, commits, releases y runs; no es un acta de reunión.
+
 ## Cobertura de los requisitos oficiales
 
 | Requisito de `egc.us.es` | Dónde está |
@@ -132,6 +134,7 @@ evidencia.
 ## Estado
 
 - **12 actas** registradas.
+- **Cronología de actividad** con issues, commits, releases y runs.
 - Contenido desde la constitución hasta la release `v0.4.1-m4`.
 - Última actualización: 6 de diciembre de 2026.
 - No hay actas inventadas ni reuniones sin evidencia.
