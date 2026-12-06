@@ -110,6 +110,7 @@ La cobertura se calcula solo sobre `app` y `fakenodo`, omite tests y tiene suelo
 | [API](docs/api.md) | Endpoints, ejemplos y errores |
 | [Documentación completa](docs/README.md) | Índice único |
 | [ADRs](docs/adr/README.md) | 10 decisiones con alternativas y consecuencias |
+| [Diario del equipo](docs/diario/README.md) | 12 actas, decisiones, cronología y evidencias |
 | [Kanban](docs/kanban/README.md) | EGCFlow, tablero y catálogo de 80 issues |
 | [Guía de estudio](docs/defensa/guia-estudio-actionhub.md) | De cero a defender el proyecto |
 | [Guion de vídeo](docs/defensa/guion-video-10min.md) | 10 minutos, pantalla + voz |

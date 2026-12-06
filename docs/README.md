@@ -31,7 +31,7 @@ aquí, es que falta: añádelo.
 | --- | --- |
 | [ADRs](adr/README.md) | 10 decisiones con contexto, alternativas y consecuencias |
 | [Acta fundacional](acta-fundacional/README.md) | Constitución, roles y alcance |
-| [Diario](diario/) | 12 actas de reunión y cierre |
+| [Diario del equipo](diario/README.md) | 12 actas de sesiones y decisiones, con índice y cronología |
 
 ## 4. Operación
 
