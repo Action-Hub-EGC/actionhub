@@ -3,8 +3,8 @@
 [![CI pipeline](https://github.com/Action-Hub-EGC/actionhub/actions/workflows/CI_pipeline.yml/badge.svg)](https://github.com/Action-Hub-EGC/actionhub/actions/workflows/CI_pipeline.yml)
 [![Security](https://github.com/Action-Hub-EGC/actionhub/actions/workflows/CI_security.yml/badge.svg)](https://github.com/Action-Hub-EGC/actionhub/actions/workflows/CI_security.yml)
 [![Release](https://img.shields.io/github/v/release/Action-Hub-EGC/actionhub)](https://github.com/Action-Hub-EGC/actionhub/releases)
-[![Tests](https://img.shields.io/badge/tests-716%20passed-brightgreen)](#calidad)
-[![Coverage](https://img.shields.io/badge/coverage-93.43%25-green)](#calidad)
+[![Tests](https://img.shields.io/badge/tests-720%20passed-brightgreen)](#calidad)
+[![Coverage](https://img.shields.io/badge/coverage-93.48%25-green)](#calidad)
 [![Python](https://img.shields.io/badge/python-3.13-blue)](https://www.python.org/)
 [![Docker](https://img.shields.io/badge/docker-compose-2496ED?logo=docker&logoColor=white)](https://docs.docker.com/compose/)
 
@@ -45,7 +45,7 @@ El entrypoint aplica migraciones y siembra solo si la base está vacía. **No ej
 | Release de calidad | [`v0.3.0-m3`](https://github.com/Action-Hub-EGC/actionhub/releases/tag/v0.3.0-m3) |
 | Staging | <https://actionhub-staging.onrender.com> |
 | Imagen | `ghcr.io/action-hub-egc/actionhub:v0.4.1-m4` y `:latest` |
-| Calidad | **716 tests**, **93,43 %** de cobertura, suelo del 90 % |
+| Calidad | **720 tests**, **93,48 %** de cobertura, suelo del 90 % |
 | Issues M3 | **0 abiertas** |
 | Entrega | **11/12/2026, 15:00** |
 | Defensa | **16/12/2026, 12:50**, aula **A4.33**, tutor **DRO** |

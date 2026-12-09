@@ -199,7 +199,7 @@ región exacta y guardar MP4.
 **Acciones:**
 
 1. Enseñar el run verde.
-2. Bajar al resumen de coverage: **716 tests, 93,43 %**.
+2. Bajar al resumen de coverage: **720 tests, 93,48 %**.
 3. Enseñar los jobs de Security.
 4. Enseñar E2E y Load.
 
@@ -266,7 +266,7 @@ región exacta y guardar MP4.
 **Pantalla:** release y README.
 
 **Voz:**
-> «ActionHub queda con release de cierre, staging verificado, imagen en GHCR, 716 tests, 93,43 % de cobertura y cero issues de M3. La documentación incluye arquitectura, API, ADRs, kanban y una guía de estudio desde cero. El repositorio queda congelado después de la entrega. Gracias.»
+> «ActionHub queda con release de cierre, staging verificado, imagen en GHCR, 720 tests, 93,48 % de cobertura y cero issues de M3. La documentación incluye arquitectura, API, ADRs, kanban y una guía de estudio desde cero. El repositorio queda congelado después de la entrega. Gracias.»
 
 **Créditos:** los pone el editor. No hace falta grabar cámara.
 

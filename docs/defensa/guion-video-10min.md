@@ -178,7 +178,7 @@ la grabación.
 **Acciones:**
 
 1. `CI pipeline` del commit de cierre.
-2. Job `Pytest + coverage`: **716 tests, 93,43 %**.
+2. Job `Pytest + coverage`: **720 tests, 93,48 %**.
 3. `Security`: bandit, pip-audit, Trivy, CodeQL.
 4. `E2E (Selenium)` y `Load (Locust)`.
 
@@ -237,7 +237,7 @@ la grabación.
 **Pantalla:** release y README.
 
 > «ActionHub queda con release de cierre, staging verificado, imagen en GHCR,
-> 716 tests, 93,43 % de cobertura y cero issues de M3. La documentación incluye
+> 720 tests, 93,48 % de cobertura y cero issues de M3. La documentación incluye
 > arquitectura, API, ADRs, kanban y una guía de estudio desde cero. El
 > repositorio queda congelado después de la entrega. Gracias.»
 

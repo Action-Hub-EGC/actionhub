@@ -170,7 +170,7 @@ El workflow sigue en `validated`, sin DOI. El borrador conserva su
 
 ### 31. ¿Cuántos tests hay?
 
-716 tests y 93,43 % de cobertura en el cierre de M4; M3 cerró con 715 y 93,40 %. El suelo es 90 %.
+720 tests y 93,48 % de cobertura en el cierre de M4; M3 cerró con 715 y 93,40 %. El suelo es 90 %.
 
 ### 32. ¿Qué se cuenta en la cobertura?
 

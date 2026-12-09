@@ -79,7 +79,7 @@ El entrypoint siembra si la base está vacía. No ejecutes `db:seed` después.
 3. Enseñar el run de `CD staging` y el smoke test.
 4. Enseñar `ghcr.io/action-hub-egc/actionhub`.
 
-> “716 tests, 93,43 % de cobertura y suelo del 90 %. Security verde. Cada push a trunk con CI verde se despliega en Render y pasa smoke; cada release publica la imagen en GHCR solo si CI y Security están verdes.”
+> “720 tests, 93,48 % de cobertura y suelo del 90 %. Security verde. Cada push a trunk con CI verde se despliega en Render y pasa smoke; cada release publica la imagen en GHCR solo si CI y Security están verdes.”
 
 ## 4:30–5:00 · Cierre
 

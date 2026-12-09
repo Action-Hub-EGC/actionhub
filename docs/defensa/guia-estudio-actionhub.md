@@ -83,8 +83,8 @@ versión citable. ActionHub los convierte en **publicaciones**:
 
 | Métrica | Valor |
 | --- | --- |
-| Tests | 716 (M4) · 715 (M3) |
-| Cobertura | 93,43 % (M4) · 93,40 % (M3) |
+| Tests | 720 (M4) · 715 (M3) |
+| Cobertura | 93,48 % (M4) · 93,40 % (M3) |
 | Suelo de cobertura | 90 % |
 | Issues M3 abiertas | 0 |
 | Release | `v0.3.0-m3` |
